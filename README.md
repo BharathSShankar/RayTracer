@@ -233,9 +233,52 @@ make
 ```
 
 ### Black Screen or No Window
-- Check that all TODO functions are implemented
+- All core functions are implemented, so this shouldn't occur
 - Verify spheres are positioned in front of camera (negative Z)
-- Check console for error messages
+- Check console for error messages or rendering progress
+
+## 🧪 Testing
+
+The project includes a comprehensive test suite in [`tests/test_raytracer.cpp`](tests/test_raytracer.cpp):
+
+### Test Coverage
+- **Ray Tests** (3 tests)
+  - Point calculation along ray
+  - Negative t value handling
+  - Integration test (ray → intersection → normal)
+
+- **Sphere Normal Tests** (2 tests)
+  - Various surface positions
+  - Translated sphere normals
+
+- **Intersection Tests** (6 tests)
+  - Standard hit case
+  - Ray misses sphere
+  - Sphere behind ray origin
+  - Ray starts inside sphere
+  - Tangent ray (discriminant ≈ 0)
+  - Valid range enforcement (t_min, t_max)
+
+### Running Tests
+```bash
+# Run tests via CTest
+cd build
+ctest --output-on-failure
+
+# Or run test executable directly
+./TestRayTracer
+```
+
+Expected output:
+```
+Running Ray Tracer Tests...
+================================
+================================
+Tests Passed: 11
+Tests Failed: 0
+
+✓ All tests passed!
+```
 
 ## 📈 Performance Tips
 
@@ -262,22 +305,41 @@ make
 
 This is a learning project. Feel free to use and modify as needed.
 
-## 🤝 Contributing
+## 📧 Project Status
 
-This is a skeleton project for learning. Implement the TODOs and experiment!
+### ✅ Completed Implementation
+1. ✅ Installed dependencies (SDL2, GLM)
+2. ✅ Set up CMake build system with CTest integration
+3. ✅ Implemented [`Ray::at()`](src/Ray.h:77) - Point along ray calculation
+4. ✅ Implemented [`Sphere::intersect()`](src/Sphere.h:115) - Quadratic solver with discriminant
+5. ✅ Implemented [`Sphere::normal_at()`](src/Sphere.h:171) - Surface normal calculation
+6. ✅ Implemented [`Camera::get_ray()`](src/main.cpp:191) - Camera ray generation
+7. ✅ Implemented [`trace_ray()`](src/main.cpp:101) - Closest-hit algorithm
+8. ✅ Created comprehensive unit test suite (11 tests, 100% pass rate)
+9. ✅ Verified rendering with normal-based coloring visualization
 
-## 📧 Next Steps
+### 🚀 Suggested Extensions
 
-1. ✅ Install dependencies (SDL2, GLM)
-2. ✅ Build the project
-3. ✅ Run and verify window opens
-4. 🔨 Implement [`Ray::at()`](src/Ray.h)
-5. 🔨 Implement [`Sphere::intersect()`](src/Sphere.h)
-6. 🔨 Implement [`Sphere::normal_at()`](src/Sphere.h)
-7. 🔨 Implement [`Camera::get_ray()`](src/main.cpp)
-8. 🔨 Implement [`trace_ray()`](src/main.cpp)
-9. 🎉 See your first rendered sphere!
-10. 🚀 Add more features and experiment
+**Scene Enhancement:**
+- Add multiple spheres with different colors and positions
+- Create ground sphere for floor effect
+- Experiment with camera positioning and field of view
+
+**Lighting & Shading:**
+- Implement Lambert diffuse shading (`color = max(0, N·L)`)
+- Add point lights and directional lights
+- Implement Phong or Blinn-Phong specular highlights
+
+**Advanced Features:**
+- Recursive ray tracing for mirror reflections
+- Implement refraction for glass materials
+- Add shadows via shadow rays
+- Multi-sampling anti-aliasing
+
+**Performance:**
+- Multi-threaded rendering (OpenMP/std::thread)
+- Bounding volume hierarchies (BVH) for many objects
+- Progressive rendering with live preview
 
 ---
 

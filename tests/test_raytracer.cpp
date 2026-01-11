@@ -1,39 +1,21 @@
+#include <gtest/gtest.h>
 #include <glm/glm.hpp>
-#include <iostream>
-#include <cassert>
 #include <cmath>
 
 #include "../src/Ray.h"
 #include "../src/Sphere.h"
 
-// Simple test framework
-int tests_passed = 0;
-int tests_failed = 0;
-
-#define TEST(name) void name()
-#define ASSERT_TRUE(condition) \
-    if (condition) { \
-        tests_passed++; \
-    } else { \
-        tests_failed++; \
-        std::cerr << "FAILED: " << __FUNCTION__ << " at line " << __LINE__ << std::endl; \
-    }
-
-#define ASSERT_FALSE(condition) ASSERT_TRUE(!(condition))
-
-#define ASSERT_NEAR(a, b, epsilon) \
-    ASSERT_TRUE(std::abs((a) - (b)) < (epsilon))
-
+// Helper macro for comparing vec3 values with epsilon tolerance
 #define ASSERT_VEC3_NEAR(v1, v2, epsilon) \
     do { \
-        ASSERT_NEAR((v1).x, (v2).x, epsilon); \
-        ASSERT_NEAR((v1).y, (v2).y, epsilon); \
-        ASSERT_NEAR((v1).z, (v2).z, epsilon); \
+        EXPECT_NEAR((v1).x, (v2).x, epsilon); \
+        EXPECT_NEAR((v1).y, (v2).y, epsilon); \
+        EXPECT_NEAR((v1).z, (v2).z, epsilon); \
     } while(0)
 
 // ========== RAY TESTS ==========
 
-TEST(test_ray_at) {
+TEST(RayTest, RayAt) {
     Ray ray(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(1.0f, 0.0f, 0.0f));
     
     glm::vec3 p0 = ray.at(0.0f);
@@ -46,7 +28,7 @@ TEST(test_ray_at) {
     ASSERT_VEC3_NEAR(p2, glm::vec3(2.5f, 0.0f, 0.0f), 0.0001f);
 }
 
-TEST(test_ray_at_negative_t) {
+TEST(RayTest, RayAtNegativeT) {
     Ray ray(glm::vec3(1.0f, 2.0f, 3.0f), glm::vec3(0.0f, 1.0f, 0.0f));
     
     glm::vec3 p = ray.at(-1.0f);
@@ -55,7 +37,7 @@ TEST(test_ray_at_negative_t) {
 
 // ========== SPHERE TESTS ==========
 
-TEST(test_sphere_normal) {
+TEST(SphereTest, SphereNormal) {
     Sphere sphere(glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
     
     // Point on top of sphere
@@ -72,67 +54,67 @@ TEST(test_sphere_normal) {
     ASSERT_VEC3_NEAR(n3, glm::vec3(inv_sqrt2, inv_sqrt2, 0.0f), 0.0001f);
 }
 
-TEST(test_sphere_normal_offset_sphere) {
+TEST(SphereTest, SphereNormalOffsetSphere) {
     Sphere sphere(glm::vec3(1.0f, 2.0f, 3.0f), 1.0f);
     
     glm::vec3 n = sphere.normal_at(glm::vec3(1.0f, 3.0f, 3.0f));
     ASSERT_VEC3_NEAR(n, glm::vec3(0.0f, 1.0f, 0.0f), 0.0001f);
 }
 
-TEST(test_ray_sphere_intersection_hit) {
+TEST(SphereTest, RaySphereIntersectionHit) {
     Ray ray(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, -1.0f));
     Sphere sphere(glm::vec3(0.0f, 0.0f, -5.0f), 1.0f);
     
     float t;
     bool hit = sphere.intersect(ray, 0.001f, 1000.0f, t);
     
-    ASSERT_TRUE(hit);
-    ASSERT_NEAR(t, 4.0f, 0.0001f);
+    EXPECT_TRUE(hit);
+    EXPECT_NEAR(t, 4.0f, 0.0001f);
 }
 
-TEST(test_ray_sphere_intersection_miss) {
+TEST(SphereTest, RaySphereIntersectionMiss) {
     Ray ray(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, -1.0f));
     Sphere sphere(glm::vec3(5.0f, 0.0f, -5.0f), 1.0f);
     
     float t;
     bool hit = sphere.intersect(ray, 0.001f, 1000.0f, t);
     
-    ASSERT_FALSE(hit);
+    EXPECT_FALSE(hit);
 }
 
-TEST(test_ray_sphere_intersection_behind) {
+TEST(SphereTest, RaySphereIntersectionBehind) {
     Ray ray(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 1.0f));
     Sphere sphere(glm::vec3(0.0f, 0.0f, -5.0f), 1.0f);
     
     float t;
     bool hit = sphere.intersect(ray, 0.001f, 1000.0f, t);
     
-    ASSERT_FALSE(hit);
+    EXPECT_FALSE(hit);
 }
 
-TEST(test_ray_sphere_intersection_inside) {
+TEST(SphereTest, RaySphereIntersectionInside) {
     Ray ray(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, -1.0f));
     Sphere sphere(glm::vec3(0.0f, 0.0f, 0.0f), 2.0f);
     
     float t;
     bool hit = sphere.intersect(ray, 0.001f, 1000.0f, t);
     
-    ASSERT_TRUE(hit);
-    ASSERT_NEAR(t, 2.0f, 0.0001f);  // Should hit at exit point
+    EXPECT_TRUE(hit);
+    EXPECT_NEAR(t, 2.0f, 0.0001f);  // Should hit at exit point
 }
 
-TEST(test_ray_sphere_tangent) {
+TEST(SphereTest, RaySphereTangent) {
     Ray ray(glm::vec3(0.0f, 1.0f, 0.0f), glm::vec3(0.0f, 0.0f, -1.0f));
     Sphere sphere(glm::vec3(0.0f, 0.0f, -5.0f), 1.0f);
     
     float t;
     bool hit = sphere.intersect(ray, 0.001f, 1000.0f, t);
     
-    ASSERT_TRUE(hit);
-    ASSERT_NEAR(t, 5.0f, 0.0001f);
+    EXPECT_TRUE(hit);
+    EXPECT_NEAR(t, 5.0f, 0.0001f);
 }
 
-TEST(test_ray_sphere_t_min_t_max) {
+TEST(SphereTest, RaySphereTMinTMax) {
     Ray ray(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, -1.0f));
     Sphere sphere(glm::vec3(0.0f, 0.0f, -5.0f), 1.0f);
     
@@ -140,16 +122,16 @@ TEST(test_ray_sphere_t_min_t_max) {
     
     // t is at 4.0, should be within range [0.001, 10.0]
     bool hit1 = sphere.intersect(ray, 0.001f, 10.0f, t);
-    ASSERT_TRUE(hit1);
+    EXPECT_TRUE(hit1);
     
     // t is at 4.0, should be outside range [0.001, 3.0]
     bool hit2 = sphere.intersect(ray, 0.001f, 3.0f, t);
-    ASSERT_FALSE(hit2);
+    EXPECT_FALSE(hit2);
 }
 
 // ========== INTEGRATION TEST ==========
 
-TEST(test_integration_ray_at_intersection) {
+TEST(IntegrationTest, RayAtIntersection) {
     // Create ray and sphere
     Ray ray(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, -1.0f));
     Sphere sphere(glm::vec3(0.0f, 0.0f, -5.0f), 1.0f);
@@ -157,7 +139,7 @@ TEST(test_integration_ray_at_intersection) {
     // Find intersection
     float t;
     bool hit = sphere.intersect(ray, 0.001f, 1000.0f, t);
-    ASSERT_TRUE(hit);
+    EXPECT_TRUE(hit);
     
     // Calculate hit point
     glm::vec3 hit_point = ray.at(t);
@@ -168,35 +150,12 @@ TEST(test_integration_ray_at_intersection) {
     ASSERT_VEC3_NEAR(normal, glm::vec3(0.0f, 0.0f, 1.0f), 0.0001f);
 }
 
-// ========== MAIN TEST RUNNER ==========
+// ========== EXAMPLE TEST FOR ORDER BOOK ==========
+// Uncomment when you have an OrderBook class
 
-int main() {
-    std::cout << "Running Ray Tracer Tests..." << std::endl;
-    std::cout << "================================" << std::endl;
-    
-    // Run all tests
-    test_ray_at();
-    test_ray_at_negative_t();
-    test_sphere_normal();
-    test_sphere_normal_offset_sphere();
-    test_ray_sphere_intersection_hit();
-    test_ray_sphere_intersection_miss();
-    test_ray_sphere_intersection_behind();
-    test_ray_sphere_intersection_inside();
-    test_ray_sphere_tangent();
-    test_ray_sphere_t_min_t_max();
-    test_integration_ray_at_intersection();
-    
-    // Print results
-    std::cout << "================================" << std::endl;
-    std::cout << "Tests Passed: " << tests_passed << std::endl;
-    std::cout << "Tests Failed: " << tests_failed << std::endl;
-    
-    if (tests_failed == 0) {
-        std::cout << "\n✓ All tests passed!" << std::endl;
-        return 0;
-    } else {
-        std::cout << "\n✗ Some tests failed!" << std::endl;
-        return 1;
-    }
-}
+// TEST(OrderBookTest, PricePriority) {
+//     OrderBook book;
+//     book.addOrder(100, 10); // Price 100, Qty 10
+//     book.addOrder(101, 5);  // Price 101, Qty 5
+//     EXPECT_EQ(book.getBestBid(), 101);
+// }

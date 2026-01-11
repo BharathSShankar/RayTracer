@@ -42,17 +42,18 @@ add_executable(MyExecutable src/main.cpp)
 target_link_libraries(MyExecutable PRIVATE SDL2::SDL2)
 # target_link_libraries(MyExecutable PRIVATE benchmark::benchmark)
 
-# 6. Testing
+# 6. Testing with Google Test
 enable_testing()
 
+# Find GTest (installed via Homebrew on macOS)
+find_package(GTest CONFIG REQUIRED)
+
 # Add test executable (no SDL2 dependency needed for unit tests)
-add_executable(TestRayTracer tests/test_raytracer.cpp)
+add_executable(RunTests tests/test_raytracer.cpp)
 
-# Add test to CTest
-add_test(NAME RayTracerUnitTests COMMAND TestRayTracer)
+# Link GTest libraries
+target_link_libraries(RunTests PRIVATE GTest::gtest GTest::gtest_main)
 
-# Optional: Set test properties
-set_tests_properties(RayTracerUnitTests PROPERTIES
-    TIMEOUT 30
-    PASS_REGULAR_EXPRESSION "All tests passed"
-)
+# Register tests with CTest
+include(GoogleTest)
+gtest_discover_tests(RunTests)

@@ -228,7 +228,7 @@ std::vector<Sphere> create_scene() {
     spheres.push_back(Sphere(
         glm::vec3(0.0f, 0.0f, -1.0f),  // Center position
         0.5f,                           // Radius
-        glm::vec3(1.0f, 0.3f, 0.3f)    // Color (reddish)
+        glm::vec3(1.0f, 0.3f, 0.5f)    // Color (reddish)
     ));
     
     return spheres;
