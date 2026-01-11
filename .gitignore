@@ -1,0 +1,130 @@
+# Build directories
+build/
+cmake-build-*/
+out/
+bin/
+lib/
+
+# Executables
+*.exe
+*.out
+*.app
+MyExecutable
+
+# Object files
+*.o
+*.obj
+*.lo
+*.slo
+*.ko
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Compiled Static libraries
+*.lai
+*.la
+*.a
+*.lib
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+CTestTestfile.cmake
+_deps
+
+# Ninja
+.ninja_deps
+.ninja_log
+build.ninja
+
+# IDE - VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
+.history/
+*.vsix
+
+# IDE - CLion
+.idea/
+cmake-build-*/
+
+# IDE - Xcode
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# Backup files
+*.bak
+*.backup
+
+# Core dumps
+core
+core.*
+
+# Profiling data
+*.gcda
+*.gcno
+*.gcov
+gmon.out
+perf.data*
+
+# Valgrind output
+*.memcheck
+callgrind.out.*
+massif.out.*
+
+# Generated documentation
+docs/html/
+docs/latex/
+Doxygen/
+
+# Package managers
+conan.lock
+vcpkg_installed/
+
+# Test outputs
+Testing/
+CTestCostData.txt
+*.trs
+test-suite.log
