@@ -41,3 +41,18 @@ add_executable(MyExecutable src/main.cpp)
 # 5. Link Libraries
 target_link_libraries(MyExecutable PRIVATE SDL2::SDL2)
 # target_link_libraries(MyExecutable PRIVATE benchmark::benchmark)
+
+# 6. Testing
+enable_testing()
+
+# Add test executable (no SDL2 dependency needed for unit tests)
+add_executable(TestRayTracer tests/test_raytracer.cpp)
+
+# Add test to CTest
+add_test(NAME RayTracerUnitTests COMMAND TestRayTracer)
+
+# Optional: Set test properties
+set_tests_properties(RayTracerUnitTests PROPERTIES
+    TIMEOUT 30
+    PASS_REGULAR_EXPRESSION "All tests passed"
+)

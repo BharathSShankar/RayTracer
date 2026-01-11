@@ -1,20 +1,23 @@
 # CPU Ray Tracer Project
 
-A skeletal CPU-based ray tracer implementation in C++ using SDL2 for window management and GLM for vector mathematics. This project is designed as a learning resource with comprehensive documentation and TODO markers for hands-on implementation.
+A complete CPU-based ray tracer implementation in C++ using SDL2 for window management and GLM for vector mathematics. This project demonstrates fundamental ray tracing concepts with comprehensive documentation and unit tests.
 
 ## 📋 Overview
 
-This project implements a basic ray tracer that can render 3D spheres with:
-- Ray-sphere intersection calculations
-- Surface normal visualization
-- Simple camera model
-- Background gradient
+This project implements a fully functional ray tracer that renders 3D spheres with:
+- ✅ Ray-sphere intersection using quadratic equation solving
+- ✅ Surface normal calculation and visualization
+- ✅ Perspective camera model with configurable viewport
+- ✅ Blue-to-white gradient background
+- ✅ Normal-based coloring for visual debugging
+- ✅ Complete unit test suite with 11 test cases
 
-### Concepts Covered
-- **Vector Mathematics**: Dot product, cross product, normalization
-- **Linear Algebra**: Ray equations, quadratic solving
-- **3D Graphics**: Camera models, coordinate systems
-- **Ray Tracing**: Intersection tests, surface normals, color mapping
+### Concepts Implemented
+- **Vector Mathematics**: Dot product, normalization via GLM
+- **Linear Algebra**: Ray equations (P(t) = origin + t*direction), quadratic solving
+- **3D Graphics**: Perspective camera, image plane, coordinate systems
+- **Ray Tracing**: Closest-hit detection, surface normals, color mapping
+- **Software Engineering**: Unit testing, CMake build system, comprehensive documentation
 
 ## 🏗️ Project Structure
 
@@ -77,37 +80,41 @@ make
 - Once you implement the TODOs, you'll see spheres in the scene
 - Press ESC or close the window to exit
 
-## ✅ Implementation Checklist
+## ✅ Implementation Details
 
-The project contains several TODO markers that you need to implement. Here's the recommended order:
+All core functionality has been fully implemented:
 
-### 1. Core Ray Class (`src/Ray.h`)
-- [ ] **`Ray::at(float t)`** - Calculate point along ray
-  - Formula: `origin + t * direction`
-  - Returns the 3D position at parameter `t`
+### 1. Core Ray Class ([`src/Ray.h`](src/Ray.h))
+- ✅ **`Ray::at(float t)`** - Calculates point along ray
+  - Implementation: `return origin + t * direction`
+  - Returns the 3D position at parameter `t` using the parametric ray equation
+  - Tested for positive, negative, and zero t values
 
-### 2. Sphere Intersection (`src/Sphere.h`)
-- [ ] **`Sphere::intersect()`** - Ray-sphere intersection test
-  - Solve quadratic equation: `at² + bt + c = 0`
-  - Calculate discriminant to determine if ray hits sphere
-  - Return closest positive `t` value
+### 2. Sphere Intersection ([`src/Sphere.h`](src/Sphere.h))
+- ✅ **`Sphere::intersect()`** - Ray-sphere intersection test
+  - Solves quadratic equation using optimized discriminant formula
+  - Calculates: `a = direction·direction`, `b = oc·direction`, `c = oc·oc - r²`
+  - Discriminant: `Δ = b² - ac`
+  - Returns closest valid positive `t` value in range [t_min, t_max]
+  - Handles edge cases: miss, tangent, inside sphere, behind ray
   
-- [ ] **`Sphere::normal_at()`** - Calculate surface normal
-  - Formula: `normalize(point - center)`
-  - Returns unit vector perpendicular to surface
+- ✅ **`Sphere::normal_at()`** - Calculates surface normal
+  - Implementation: `return normalize(point - center)`
+  - Returns outward-pointing unit vector perpendicular to surface
+  - Used for normal-based visualization and shading
 
-### 3. Camera Ray Generation (`src/main.cpp`)
-- [ ] **`Camera::get_ray(float u, float v)`** - Generate camera rays
-  - Calculate point on image plane from (u, v) coordinates
-  - Create ray from camera origin through that point
+### 3. Camera Ray Generation ([`src/main.cpp`](src/main.cpp))
+- ✅ **`Camera::get_ray(float u, float v)`** - Generates camera rays
+  - Calculates point on image plane: `lower_left_corner + u*horizontal + v*vertical`
+  - Creates ray from camera origin through that point
+  - Properly handles coordinate system conversion (SDL top-left to camera bottom-left)
 
-### 4. Ray Tracing Logic (`src/main.cpp`)
-- [ ] **`trace_ray()`** - Main color function
-  - Test ray against all spheres
-  - Find closest intersection
-  - Calculate surface normal at hit point
-  - Convert normal to color for visualization
-  - Return background color if no hit
+### 4. Ray Tracing Logic ([`src/main.cpp`](src/main.cpp))
+- ✅ **`trace_ray()`** - Main color function
+  - Implements closest-hit algorithm with O(n) sphere testing
+  - Calculates surface normal at intersection point
+  - Maps normals [-1,1] to RGB colors [0,1] for visualization
+  - Returns blue-to-white gradient for background when no hit
 
 ## 📚 Mathematical Reference
 

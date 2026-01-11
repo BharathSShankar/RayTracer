@@ -62,21 +62,27 @@ public:
      * @brief Calculate a point along the ray at parameter t
      * @param t The distance parameter along the ray
      * @return The 3D point at position origin + t * direction
-     * 
+     *
      * Mathematical formula: P(t) = A + t*b
-     * 
+     *
+     * Implementation:
+     * Returns the point along the ray by evaluating the parametric equation.
+     * For t=0, returns the origin. For t>0, returns points ahead of the origin
+     * in the direction of the ray. For t<0, returns points behind the origin.
+     *
      * Usage in ray tracing:
      * - When we find an intersection at distance t, we can compute
      *   the exact 3D position where the ray hit the surface
-     * - This position is then used for shading calculations
-     * 
-     * TODO: Implement this function
-     * Hint: Use the ray equation P(t) = origin + t * direction
-     * GLM supports vector addition and scalar multiplication
+     * - This position is then used for shading calculations and normal computation
+     *
+     * Example:
+     * If origin = (0,0,0) and direction = (1,0,0):
+     * - at(0.0) returns (0,0,0)
+     * - at(1.0) returns (1,0,0)
+     * - at(2.5) returns (2.5,0,0)
      */
     glm::vec3 at(float t) const {
-        // TODO: Return the point along the ray at parameter t
-        return glm::vec3(0.0f); // Placeholder
+        return origin + t * direction;
     }
 };
 

@@ -61,94 +61,116 @@ public:
      * @param t_max Maximum valid t value (for optimization)
      * @param t Output parameter - stores the t value of the closest intersection
      * @return true if intersection found, false otherwise
-     * 
+     *
      * MATHEMATICAL DERIVATION:
      * ========================
-     * 
+     *
      * We want to find where ray P(t) = A + t*b intersects the sphere.
      * Sphere equation: (P - C) · (P - C) = r²
-     * 
+     *
      * Substitute ray equation into sphere equation:
      * (A + t*b - C) · (A + t*b - C) = r²
-     * 
+     *
      * Let oc = A - C (vector from sphere center to ray origin)
      * (oc + t*b) · (oc + t*b) = r²
-     * 
+     *
      * Expand the dot product:
      * (oc · oc) + 2*t*(oc · b) + t²*(b · b) = r²
-     * 
-     * Rearrange into standard quadratic form: at² + bt + c = 0
+     *
+     * Rearrange into standard quadratic form: at² + 2bt + c = 0
      * (b · b)*t² + 2*(oc · b)*t + (oc · oc) - r² = 0
-     * 
+     *
+     * OPTIMIZATION: Using simplified quadratic form
+     * Let b' = oc · direction (instead of 2*oc · direction)
+     * Then: a*t² + 2*b'*t + c = 0
+     *
      * Where:
-     * a = b · b (dot product of direction with itself = length²)
-     * b = 2 * (oc · b)
+     * a = direction · direction (squared length of direction)
+     * b' = oc · direction
      * c = (oc · oc) - r²
-     * 
-     * Quadratic formula: t = (-b ± √(b² - 4ac)) / 2a
-     * 
-     * Discriminant: Δ = b² - 4ac
+     *
+     * Discriminant: Δ = b'² - ac
      * - If Δ < 0: No intersection (ray misses sphere)
      * - If Δ = 0: One intersection (ray is tangent to sphere)
      * - If Δ > 0: Two intersections (ray enters and exits sphere)
-     * 
-     * For ray tracing, we typically want the closest positive t value
-     * (the first intersection in front of the ray origin).
-     * 
-     * OPTIMIZATION NOTE:
-     * We can simplify by using b' = oc · direction (instead of 2*oc · direction)
-     * Then discriminant = b'² - ac, and t = (-b' ± √discriminant) / a
-     * 
-     * TODO: Implement this function
-     * Steps:
-     * 1. Calculate oc = ray.origin - center
-     * 2. Calculate a = glm::dot(ray.direction, ray.direction)
-     * 3. Calculate b = glm::dot(oc, ray.direction)
-     * 4. Calculate c = glm::dot(oc, oc) - radius * radius
-     * 5. Calculate discriminant = b*b - a*c
-     * 6. If discriminant < 0, return false (no intersection)
-     * 7. Calculate t = (-b - sqrt(discriminant)) / a (closest intersection)
-     * 8. Check if t is in valid range [t_min, t_max]
-     * 9. If valid, store t in output parameter and return true
-     * 10. Otherwise, check the other solution: t = (-b + sqrt(discriminant)) / a
+     *
+     * Solutions: t = (-b' ± √Δ) / a
+     *
+     * IMPLEMENTATION:
+     * The code first checks the closer root (-b' - √Δ)/a. If it's in the valid
+     * range [t_min, t_max], we return it immediately. Otherwise, we check the
+     * farther root (-b' + √Δ)/a. This ensures we always get the closest valid
+     * intersection in front of the ray.
      */
     bool intersect(const Ray& ray, float t_min, float t_max, float& t) const {
-        // TODO: Implement ray-sphere intersection
-        // Hint: Follow the mathematical derivation above
+        // Vector from sphere center to ray origin
+        glm::vec3 oc = ray.origin - center;
+
+        // Quadratic coefficients (using optimized form)
+        float a = glm::dot(ray.direction, ray.direction);
+        float b = glm::dot(oc, ray.direction);
+        float c = glm::dot(oc, oc) - radius * radius;
         
-        return false; // Placeholder
+        // Calculate discriminant
+        float discriminant = b * b - a * c;
+
+        if (discriminant < 0) {
+            return false; // No intersection - ray misses sphere
+        }
+        
+        float sqrt_discriminant = sqrt(discriminant);
+
+        // Check the closer root first: (-b - √discriminant) / a
+        float temp = (-b - sqrt_discriminant) / a;
+        if (temp < t_max && temp > t_min) {
+            t = temp;
+            return true;
+        }
+        
+        // Check the farther root: (-b + √discriminant) / a
+        temp = (-b + sqrt_discriminant) / a;
+        if (temp < t_max && temp > t_min) {
+            t = temp;
+            return true;
+        }
+
+        return false; // Both roots outside valid range
     }
 
     /**
      * @brief Calculate the surface normal at a given point on the sphere
      * @param point A point on the sphere's surface
      * @return The outward-pointing unit normal vector at that point
-     * 
+     *
      * MATHEMATICAL DERIVATION:
      * ========================
-     * 
+     *
      * For a sphere centered at C, the normal at any point P on the surface
      * is simply the vector from the center to that point, normalized:
-     * 
+     *
      * N = (P - C) / ||P - C||
      * N = (P - C) / r
-     * 
+     *
      * Since P is on the sphere surface, ||P - C|| = r
-     * 
+     *
      * The normal always points outward from the sphere's center.
-     * 
+     *
      * In ray tracing, normals are used for:
      * - Shading calculations (Lambert's law, Phong shading)
      * - Determining reflection directions
      * - Determining if ray hits front face or back face
-     * 
-     * TODO: Implement this function
-     * Hint: Subtract center from point, then normalize the result
-     * GLM provides glm::normalize() for normalization
+     *
+     * IMPLEMENTATION:
+     * The function computes (point - center) to get the vector from center to point,
+     * then normalizes it to unit length using GLM's normalize(). This gives us the
+     * outward-pointing surface normal, which is essential for lighting calculations.
+     *
+     * Example:
+     * For a unit sphere at origin, the point (0, 1, 0) has normal (0, 1, 0).
+     * For a sphere centered at (1, 0, 0), the point (1, 2, 0) has normal (0, 1, 0).
      */
     glm::vec3 normal_at(const glm::vec3& point) const {
-        // TODO: Calculate and return the unit normal vector at the given point
-        return glm::vec3(0.0f, 1.0f, 0.0f); // Placeholder
+        return glm::normalize(point - center);
     }
 };
 
