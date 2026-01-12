@@ -4,30 +4,27 @@
 #include <vector>
 #include <cmath>
 #include <limits>
+#include <memory>
 
+// Include new architecture headers
 #include "Ray.h"
+#include "Hittable.h"
+#include "Material.h"
 #include "Sphere.h"
+#include "Plane.h"
+#include "Triangle.h"
+#include "Box.h"
+#include "Scene.h"
+#include "Camera.h"
 
 // ========== CONFIGURATION ==========
 
-/**
- * @brief Screen/Image dimensions
- */
 const int SCREEN_WIDTH = 800;
 const int SCREEN_HEIGHT = 600;
-
-/**
- * @brief Aspect ratio for camera calculations
- */
 const float ASPECT_RATIO = static_cast<float>(SCREEN_WIDTH) / SCREEN_HEIGHT;
 
 // ========== COLOR UTILITY FUNCTIONS ==========
 
-/**
- * @brief Convert color from [0, 1] float range to [0, 255] integer range for SDL
- * @param color RGB color in [0, 1] range
- * @return RGB color scaled to [0, 255] range
- */
 glm::ivec3 color_to_rgb(const glm::vec3& color) {
     return glm::ivec3(
         static_cast<int>(255.999f * glm::clamp(color.r, 0.0f, 1.0f)),
@@ -36,13 +33,6 @@ glm::ivec3 color_to_rgb(const glm::vec3& color) {
     );
 }
 
-/**
- * @brief Set a pixel in the SDL surface
- * @param surface SDL surface to draw to
- * @param x Pixel x-coordinate
- * @param y Pixel y-coordinate
- * @param color RGB color in [0, 1] range
- */
 void set_pixel(SDL_Surface* surface, int x, int y, const glm::vec3& color) {
     if (x < 0 || x >= surface->w || y < 0 || y >= surface->h) return;
     
@@ -56,224 +46,171 @@ void set_pixel(SDL_Surface* surface, int x, int y, const glm::vec3& color) {
 // ========== RAY TRACING CORE FUNCTIONS ==========
 
 /**
- * @brief The Color Function - Heart of the ray tracer
- *
- * This function determines what color a ray "sees" when cast into the scene.
- *
- * Algorithm:
- * 1. Test if ray intersects any object in the scene
- * 2. If hit:
- *    a. Find the closest intersection point
- *    b. Calculate the surface normal at that point
- *    c. Use the normal to determine shading/color
- * 3. If no hit:
- *    a. Return background color (typically a sky gradient)
- *
- * IMPLEMENTATION DETAILS:
- *
- * Closest-Hit Search:
- * We iterate through all spheres, tracking the closest intersection found so far.
- * Each intersection test uses t_max = closest_t to ensure we only accept hits
- * closer than what we've already found. This is an O(n) search for n spheres.
- *
- * Normal-Based Coloring:
- * For visualization, we convert surface normals (range [-1, 1]) to colors (range [0, 1])
- * using the formula: color = 0.5 * (normal + 1.0)
- * This creates a visually informative representation where:
- * - Red channel: X-axis orientation
- * - Green channel: Y-axis orientation
- * - Blue channel: Z-axis orientation
- *
- * Background Gradient:
- * When no intersection is found, we create a blue-to-white vertical gradient
- * based on the ray's Y direction, simulating a simple sky.
- *
- * @param ray The ray being traced through the scene
- * @param spheres Vector of all spheres in the scene
- * @return The color that this ray "sees"
+ * @brief The Color Function - Now using polymorphic architecture
+ * 
+ * TODO: Update this function to use the new Hittable interface
+ * 
+ * CHANGES FROM OLD VERSION:
+ * - Instead of std::vector<Sphere>, use Scene object
+ * - Instead of sphere.intersect(), use scene.hit()
+ * - scene.hit() returns a HitRecord with all intersection info
+ * - For now, still use normal-based coloring for visualization
+ * 
+ * TASK:
+ * 1. Change parameter from std::vector<Sphere>& to const Scene&
+ * 2. Call scene.hit(ray, t_min, t_max, record)
+ * 3. If hit, extract normal from record and use for coloring
+ * 4. If no hit, return background gradient
+ * 
+ * IMPLEMENTATION OUTLINE:
+ * 
+ *   glm::vec3 trace_ray(const Ray& ray, const Scene& scene) {
+ *       HitRecord record;
+ *       
+ *       if (scene.hit(ray, 0.001f, infinity, record)) {
+ *           // Hit something! Use normal for color
+ *           return 0.5f * (record.normal + glm::vec3(1.0f));
+ *       }
+ *       
+ *       // No hit - return sky gradient
+ *       glm::vec3 unit_direction = glm::normalize(ray.direction);
+ *       float t = 0.5f * (unit_direction.y + 1.0f);
+ *       return (1.0f - t) * glm::vec3(1.0f) + t * glm::vec3(0.5f, 0.7f, 1.0f);
+ *   }
+ * 
+ * LATER: You'll add material-based shading and recursive ray tracing here
  */
-glm::vec3 trace_ray(const Ray& ray, const std::vector<Sphere>& spheres) {
-    // Track the closest intersection found
-    float closest_t = std::numeric_limits<float>::max();
-    const Sphere* hit_sphere = nullptr;
-  
-    // Test intersection with each sphere, keeping track of the closest hit
-    for (const auto& sphere: spheres) {
-        float current_t = closest_t;
-        if (sphere.intersect(ray, 0.001f, closest_t, current_t)) {
-            hit_sphere = &sphere;
-            
-            if (current_t < closest_t) {
-                closest_t = current_t;
-            }
-        }
+glm::vec3 trace_ray(const Ray& ray, const Scene& scene) {
+    // YOUR CODE HERE
+    // For now, just visualize normals (like before)
+    // Later, you'll add material scattering and recursive rays
+    HitRecord record;
+    if (scene.hit(ray, 0.001f, std::numeric_limits<float>::infinity(), record)) {
+        return 0.5f * (record.normal + glm::vec3(1.0f));
     }
-
-    // If we hit a sphere, color based on surface normal
-    if (hit_sphere) {
-        glm::vec3 hit_point = ray.at(closest_t);
-        glm::vec3 normal = hit_sphere->normal_at(hit_point);
-        // Map normal from [-1, 1] to color [0, 1]
-        glm::vec3 color = 0.5f * (normal + glm::vec3(1.0f));
-        return color;
-    }
-
-    // No hit - return background gradient (blue to white)
+    // Placeholder: return background
     glm::vec3 unit_direction = glm::normalize(ray.direction);
     float t = 0.5f * (unit_direction.y + 1.0f);
     return (1.0f - t) * glm::vec3(1.0f, 1.0f, 1.0f) + t * glm::vec3(0.5f, 0.7f, 1.0f);
 }
 
-// ========== CAMERA & RAY GENERATION ==========
-
-/**
- * @brief Camera structure to generate rays for each pixel
- * 
- * In ray tracing, the camera defines:
- * - Where we're looking from (position)
- * - What we're looking at (target)
- * - The field of view
- * - The image plane dimensions
- */
-struct Camera {
-    glm::vec3 origin;           // Camera position
-    glm::vec3 lower_left_corner; // Bottom-left corner of the image plane
-    glm::vec3 horizontal;        // Horizontal extent of the image plane
-    glm::vec3 vertical;          // Vertical extent of the image plane
-    
-    /**
-     * @brief Initialize camera with default settings
-     * 
-     * Default camera setup:
-     * - Position: (0, 0, 0)
-     * - Looking at: -Z direction (into the screen)
-     * - Image plane: 2 units tall, aspect_ratio * 2 units wide
-     * - Distance to image plane: 1 unit (focal length)
-     * 
-     * Coordinate system (right-handed):
-     * - X-axis: Right
-     * - Y-axis: Up
-     * - Z-axis: Out of screen (towards camera)
-     * - Looking direction: -Z (into screen)
-     */
-    Camera() {
-        float viewport_height = 2.0f;
-        float viewport_width = ASPECT_RATIO * viewport_height;
-        float focal_length = 1.0f;
-        
-        origin = glm::vec3(0.0f, 0.0f, 0.0f);
-        horizontal = glm::vec3(viewport_width, 0.0f, 0.0f);
-        vertical = glm::vec3(0.0f, viewport_height, 0.0f);
-        lower_left_corner = origin 
-                          - horizontal / 2.0f 
-                          - vertical / 2.0f 
-                          - glm::vec3(0.0f, 0.0f, focal_length);
-    }
-    
-    /**
-     * @brief Generate a ray for a given pixel coordinate
-     * @param u Horizontal coordinate in [0, 1] (0 = left, 1 = right)
-     * @param v Vertical coordinate in [0, 1] (0 = bottom, 1 = top)
-     * @return Ray from camera through the (u, v) point on the image plane
-     *
-     * IMPLEMENTATION:
-     * The function constructs a ray from the camera origin through a point on
-     * the virtual image plane. The (u, v) coordinates specify which point on
-     * the plane to aim at, allowing us to generate one ray per pixel.
-     *
-     * The point on the image plane is calculated as:
-     *   P = lower_left_corner + u*horizontal + v*vertical
-     *
-     * This interpolates across the image plane:
-     * - At (0, 0): bottom-left corner
-     * - At (1, 0): bottom-right corner
-     * - At (0, 1): top-left corner
-     * - At (1, 1): top-right corner
-     *
-     * The ray direction is from the camera origin to this point on the plane.
-     * Note: The direction is not normalized, which is acceptable for ray tracing.
-     */
-    Ray get_ray(float u, float v) const {
-        glm::vec3 direction = lower_left_corner + u * horizontal + v * vertical - origin;
-        return Ray(origin, direction);
-    }
-};
-
 // ========== SCENE SETUP ==========
 
 /**
- * @brief Create the scene with spheres
- * @return Vector of spheres in the scene
- *
- * SCENE SETUP:
- * This function initializes the scene with one or more spheres.
- * Each sphere is defined by its center position, radius, and color.
- *
- * Current scene:
- * - A single red sphere centered at (0, 0, -1) with radius 0.5
- * - The z=-1 position places it 1 unit in front of the camera
- *
- * To extend the scene, you can add:
- * - Ground sphere (large sphere below to act as floor)
- * - Multiple colored spheres at different positions
- * - Different sized spheres
- *
- * Example:
- * spheres.push_back(Sphere(glm::vec3(1.0f, 0.0f, -1.5f), 0.3f, glm::vec3(0.3f, 1.0f, 0.3f)));
+ * @brief Create a sample scene with multiple objects
+ * 
+ * TODO: Implement this function to create an interesting scene
+ * 
+ * TASK:
+ * Create a scene demonstrating the new architecture with:
+ * 1. Multiple spheres of different sizes and colors
+ * 2. A large ground sphere or plane
+ * 3. (Optional) Experiment with other primitives
+ * 
+ * EXAMPLE SCENE CONSTRUCTION:
+ * 
+ *   Scene create_scene() {
+ *       Scene scene;
+ *       
+ *       // Create materials (for now, just use simple placeholders)
+ *       // Later you'll implement actual Material classes
+ *       auto red_material = std::make_shared<Lambertian>(glm::vec3(1.0f, 0.3f, 0.3f));
+ *       auto blue_material = std::make_shared<Lambertian>(glm::vec3(0.3f, 0.3f, 1.0f));
+ *       auto green_material = std::make_shared<Lambertian>(glm::vec3(0.3f, 1.0f, 0.3f));
+ *       
+ *       // Add spheres
+ *       scene.add(std::make_shared<Sphere>(
+ *           glm::vec3(0.0f, 0.0f, -1.0f),     // Center
+ *           0.5f,                              // Radius
+ *           red_material                       // Material
+ *       ));
+ *       
+ *       scene.add(std::make_shared<Sphere>(
+ *           glm::vec3(1.0f, 0.0f, -1.0f),
+ *           0.3f,
+ *           blue_material
+ *       ));
+ *       
+ *       scene.add(std::make_shared<Sphere>(
+ *           glm::vec3(-1.0f, 0.0f, -1.0f),
+ *           0.3f,
+ *           green_material
+ *       ));
+ *       
+ *       // Add ground - large sphere or plane
+ *       // Option 1: Giant sphere as ground
+ *       scene.add(std::make_shared<Sphere>(
+ *           glm::vec3(0.0f, -100.5f, -1.0f),  // Far below
+ *           100.0f,                            // Huge radius
+ *           green_material                     // Ground color
+ *       ));
+ *       
+ *       // Option 2: Infinite plane as ground (uncomment to use)
+ *       // scene.add(std::make_shared<Plane>(
+ *       //     glm::vec3(0.0f, -0.5f, 0.0f),   // Point on plane
+ *       //     glm::vec3(0.0f, 1.0f, 0.0f),    // Normal (pointing up)
+ *       //     green_material                   // Ground color
+ *       // ));
+ *       
+ *       return scene;
+ *   }
+ * 
+ * CREATIVE IDEAS:
+ * - Create a "solar system" with orbiting spheres
+ * - Build a simple room with planes as walls
+ * - Create a pyramid from triangles
+ * - Make a Minecraft-style landscape with boxes
+ * - Random sphere field for stress testing
+ * 
+ * IMPORTANT NOTES:
+ * - Materials won't work until you implement the Material classes!
+ * - For now, you'll only see normal-based coloring
+ * - Z-axis: negative values are in front of camera
+ * - Y-axis: positive is up
+ * - X-axis: positive is right
  */
-std::vector<Sphere> create_scene() {
-    std::vector<Sphere> spheres;
+Scene create_scene() {
+    Scene scene;
     
-    // Central red sphere
-    spheres.push_back(Sphere(
-        glm::vec3(0.0f, 0.0f, -1.0f),  // Center position
-        0.5f,                           // Radius
-        glm::vec3(1.0f, 0.3f, 0.5f)    // Color (reddish)
+    // YOUR CODE HERE
+    // Create materials
+    // Add objects to the scene
+    // Be creative! Try different primitives
+    
+    // For now, add at least one sphere so something renders
+    // (You'll need to implement Sphere::hit() first!)
+    scene.add(std::make_shared<Sphere>(
+        glm::vec3(0.0f, 0.0f, -1.0f), // Center
+        0.5f,                        // Radius
+        nullptr                      // Placeholder material
     ));
-    
-    return spheres;
+    return scene;
 }
 
-// ========== MAIN RENDERING LOOP ==========
+// ========== RENDERING ==========
 
-/**
- * @brief Render the scene to the SDL surface
- * @param surface SDL surface to render to
- * @param camera Camera to render from
- * @param spheres Scene objects
- * 
- * This function loops through every pixel and:
- * 1. Calculates the ray for that pixel
- * 2. Traces the ray through the scene
- * 3. Sets the pixel color based on what the ray sees
- */
-void render(SDL_Surface* surface, const Camera& camera, const std::vector<Sphere>& spheres) {
+void render(SDL_Surface* surface, const Camera& camera, const Scene& scene) {
     std::cout << "Rendering " << SCREEN_WIDTH << "x" << SCREEN_HEIGHT << " image..." << std::endl;
     
-    // Lock surface for direct pixel access
     SDL_LockSurface(surface);
     
-    // Loop through each pixel
     for (int j = 0; j < SCREEN_HEIGHT; ++j) {
-        // Progress indicator every 50 scanlines
         if (j % 50 == 0) {
             std::cout << "Scanline " << j << " / " << SCREEN_HEIGHT << std::endl;
         }
         
         for (int i = 0; i < SCREEN_WIDTH; ++i) {
-            // Calculate normalized coordinates (u, v) in [0, 1] range
-            // Note: We flip v coordinate because SDL has (0,0) at top-left,
-            // but our camera expects (0,0) at bottom-left
+            // Normalized coordinates [0, 1]
             float u = static_cast<float>(i) / (SCREEN_WIDTH - 1);
             float v = static_cast<float>(SCREEN_HEIGHT - 1 - j) / (SCREEN_HEIGHT - 1);
             
-            // Generate camera ray through this pixel
+            // Generate ray through this pixel
             Ray ray = camera.get_ray(u, v);
             
-            // Trace the ray to determine pixel color
-            glm::vec3 color = trace_ray(ray, spheres);
+            // Trace ray to get color
+            glm::vec3 color = trace_ray(ray, scene);
             
-            // Set the pixel color in the SDL surface
+            // Set pixel
             set_pixel(surface, i, j, color);
         }
     }
@@ -284,9 +221,6 @@ void render(SDL_Surface* surface, const Camera& camera, const std::vector<Sphere
 
 // ========== MAIN FUNCTION ==========
 
-/**
- * @brief Main entry point - Sets up SDL window and runs the ray tracer
- */
 int main(int argc, char* argv[]) {
     // Initialize SDL
     if (SDL_Init(SDL_INIT_VIDEO) < 0) {
@@ -296,7 +230,7 @@ int main(int argc, char* argv[]) {
     
     // Create window
     SDL_Window* window = SDL_CreateWindow(
-        "CPU Ray Tracer",
+        "CPU Ray Tracer - Enhanced Architecture",
         SDL_WINDOWPOS_CENTERED,
         SDL_WINDOWPOS_CENTERED,
         SCREEN_WIDTH,
@@ -310,20 +244,76 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     
-    // Get window surface
     SDL_Surface* surface = SDL_GetWindowSurface(window);
     
-    // Setup camera and scene
-    Camera camera;
-    std::vector<Sphere> spheres = create_scene();
+    /**
+     * TODO: Create camera with configurable parameters
+     * 
+     * TASK:
+     * Experiment with different camera positions and settings
+     * 
+     * EXAMPLES:
+     * 
+     * Default camera (looking at origin from front):
+     *   Camera camera(
+     *       glm::vec3(0.0f, 0.0f, 0.0f),    // Position
+     *       glm::vec3(0.0f, 0.0f, -1.0f),   // Look at
+     *       glm::vec3(0.0f, 1.0f, 0.0f),    // Up direction
+     *       90.0f,                           // Vertical FOV
+     *       ASPECT_RATIO                     // Aspect ratio
+     *   );
+     * 
+     * Bird's eye view:
+     *   Camera camera(
+     *       glm::vec3(0.0f, 5.0f, 0.0f),    // High above scene
+     *       glm::vec3(0.0f, 0.0f, -1.0f),   // Looking down and forward
+     *       glm::vec3(0.0f, 0.0f, -1.0f),   // -Z is up for this camera
+     *       60.0f,
+     *       ASPECT_RATIO
+     *   );
+     * 
+     * Angled view:
+     *   Camera camera(
+     *       glm::vec3(-2.0f, 2.0f, 1.0f),   // Offset position
+     *       glm::vec3(0.0f, 0.0f, -1.0f),   // Looking at scene
+     *       glm::vec3(0.0f, 1.0f, 0.0f),    // Y is up
+     *       60.0f,
+     *       ASPECT_RATIO
+     *   );
+     * 
+     * Try different FOV values:
+     * - 20-30°: Telephoto (compressed perspective)
+     * - 45-60°: Normal (natural perspective)
+     * - 90-120°: Wide angle (exaggerated perspective)
+     */
     
-    // Render the scene
-    render(surface, camera, spheres);
+    // Default simple camera (update this!)
+    //Camera camera(
+    //    glm::vec3(0.0f, 0.0f, 0.0f),     // Camera position
+    //    glm::vec3(0.0f, 0.0f, -1.0f),    // Look at point
+    //    glm::vec3(0.0f, 1.0f, 0.0f),     // Up vector
+    //    90.0f,                            // Vertical FOV in degrees
+    //    ASPECT_RATIO                      // Aspect ratio
+    //);
     
-    // Update window to show rendered image
+    Camera camera(
+        glm::vec3(-2.0f, 2.0f, 1.0f),    // Offset position
+        glm::vec3(0.0f, 0.0f, -1.0f),   // Looking at Scene
+        glm::vec3(0.0f, 1.0f, 0.0f),   // Y is up
+        60.0f,
+        ASPECT_RATIO
+    );
+
+    // Create scene
+    Scene scene = create_scene();
+    
+    // Render
+    render(surface, camera, scene);
+    
+    // Update window
     SDL_UpdateWindowSurface(window);
     
-    // Main event loop
+    // Event loop
     bool running = true;
     SDL_Event event;
     
@@ -340,8 +330,7 @@ int main(int argc, char* argv[]) {
             }
         }
         
-        // Small delay to prevent busy waiting
-        SDL_Delay(16); // ~60 FPS
+        SDL_Delay(16);
     }
     
     // Cleanup
@@ -351,58 +340,4 @@ int main(int argc, char* argv[]) {
     return 0;
 }
 
-/**
- * ===================================================================================
- * EXTENSIBILITY AND NEXT STEPS:
- * ===================================================================================
- *
- * This implementation provides a solid foundation for a ray tracer. Here are some
- * directions you can take to extend it:
- *
- * 1. SCENE COMPLEXITY:
- *    - Add more spheres with different colors and positions
- *    - Create a large ground sphere to act as a floor
- *    - Experiment with camera position and focal length
- *    - Add other geometric primitives (planes, triangles, boxes)
- *
- * 2. LIGHTING AND SHADING:
- *    - Implement Lambert diffuse shading (dot product with light direction)
- *    - Add point lights and directional lights
- *    - Implement Phong or Blinn-Phong specular highlights
- *    - Add ambient lighting for better visibility
- *
- * 3. SHADOWS:
- *    - Cast shadow rays from hit points to light sources
- *    - Check if shadow rays intersect any objects
- *    - Implement soft shadows with area lights
- *
- * 4. REFLECTIONS AND REFRACTION:
- *    - Add recursive ray tracing for mirror reflections
- *    - Implement Snell's law for glass refraction
- *    - Support different material types (diffuse, metal, glass)
- *
- * 5. IMAGE QUALITY:
- *    - Add anti-aliasing by sampling multiple rays per pixel
- *    - Implement gamma correction for better color representation
- *    - Add depth of field with camera aperture simulation
- *
- * 6. PERFORMANCE OPTIMIZATION:
- *    - Parallelize rendering with std::thread or OpenMP
- *    - Implement bounding volume hierarchy (BVH) for faster intersection tests
- *    - Use SIMD instructions via GLM for vector operations
- *    - Progressive rendering with early preview
- *
- * ===================================================================================
- * KEY CONCEPTS IMPLEMENTED:
- * ===================================================================================
- *
- * ✓ Vector Math: GLM handles addition, subtraction, dot product, normalization
- * ✓ Ray Equation: P(t) = origin + t * direction
- * ✓ Ray-Sphere Intersection: Quadratic equation solving with discriminant
- * ✓ Surface Normals: Perpendicular vectors computed from sphere geometry
- * ✓ Camera Model: Image plane, viewport, and perspective projection
- * ✓ Color Mapping: Normal-to-RGB and gradient backgrounds
- * ✓ Unit Testing: Comprehensive test suite for core functionality
- *
- * ===================================================================================
- */
+

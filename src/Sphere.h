@@ -1,200 +1,249 @@
 #pragma once
 
-#include <glm/glm.hpp>
-#include "Ray.h"
+#include "Hittable.h"
+#include "Material.h"
+#include <memory>
 
 /**
- * @brief Sphere Class - Basic geometric primitive for ray tracing
+ * @brief Sphere Class - Now integrated with polymorphic architecture
  * 
  * A sphere is defined mathematically as the set of all points at distance r from center C:
  * ||P - C|| = r
  * Or equivalently: (P - C) · (P - C) = r²
  * 
- * Where:
- * - P is any point on the sphere surface
- * - C is the center of the sphere
- * - r is the radius
- * - || || denotes the length (magnitude) of a vector
- * - · denotes the dot product
+ * This class now inherits from Hittable, making it part of a unified system
+ * where different geometric primitives can be treated uniformly.
+ * 
+ * LEARNING OBJECTIVES:
+ * - Understand how to refactor existing code to use inheritance
+ * - See the benefits of polymorphism in practice
+ * - Learn to adapt existing algorithms to new interfaces
  */
-class Sphere {
+class Sphere : public Hittable {
+private:
+    glm::vec3 center;                     // Center position of the sphere
+    float radius;                         // Radius of the sphere
+    std::shared_ptr<Material> material;   // Material properties
+    
 public:
-    // ========== MEMBER VARIABLES ==========
-    
     /**
-     * @brief Center position of the sphere in 3D space
+     * @brief Construct a sphere
+     * @param center The center position
+     * @param radius The radius
+     * @param material The material for this sphere
      */
-    glm::vec3 center;
+    Sphere(const glm::vec3& center, float radius, std::shared_ptr<Material> material)
+        : center(center), radius(radius), material(material) {}
     
     /**
-     * @brief Radius of the sphere
-     */
-    float radius;
-    
-    /**
-     * @brief Color of the sphere (RGB values typically in range [0, 1])
-     */
-    glm::vec3 color;
-
-    // ========== CONSTRUCTORS ==========
-    
-    /**
-     * @brief Default constructor - creates a unit sphere at origin
-     */
-    Sphere() : center(0.0f, 0.0f, 0.0f), radius(1.0f), color(1.0f, 1.0f, 1.0f) {}
-    
-    /**
-     * @brief Parameterized constructor
-     * @param center The center position of the sphere
-     * @param radius The radius of the sphere
-     * @param color The RGB color of the sphere
-     */
-    Sphere(const glm::vec3& center, float radius, const glm::vec3& color = glm::vec3(1.0f))
-        : center(center), radius(radius), color(color) {}
-
-    // ========== RAY-SPHERE INTERSECTION ==========
-    
-    /**
-     * @brief Test if a ray intersects this sphere
-     * @param ray The ray to test intersection with
-     * @param t_min Minimum valid t value (to avoid self-intersection)
-     * @param t_max Maximum valid t value (for optimization)
-     * @param t Output parameter - stores the t value of the closest intersection
-     * @return true if intersection found, false otherwise
-     *
-     * MATHEMATICAL DERIVATION:
-     * ========================
-     *
-     * We want to find where ray P(t) = A + t*b intersects the sphere.
-     * Sphere equation: (P - C) · (P - C) = r²
-     *
-     * Substitute ray equation into sphere equation:
-     * (A + t*b - C) · (A + t*b - C) = r²
-     *
-     * Let oc = A - C (vector from sphere center to ray origin)
-     * (oc + t*b) · (oc + t*b) = r²
-     *
-     * Expand the dot product:
-     * (oc · oc) + 2*t*(oc · b) + t²*(b · b) = r²
-     *
-     * Rearrange into standard quadratic form: at² + 2bt + c = 0
-     * (b · b)*t² + 2*(oc · b)*t + (oc · oc) - r² = 0
-     *
-     * OPTIMIZATION: Using simplified quadratic form
-     * Let b' = oc · direction (instead of 2*oc · direction)
-     * Then: a*t² + 2*b'*t + c = 0
-     *
+     * @brief Test ray-sphere intersection (updated to use Hittable interface)
+     * @param ray The ray to test
+     * @param t_min Minimum valid t value
+     * @param t_max Maximum valid t value
+     * @param record Output hit record
+     * @return true if intersection found
+     * 
+     * TODO: Adapt the existing intersection code to use the new HitRecord structure
+     * 
+     * TASK:
+     * You already implemented ray-sphere intersection in the old Sphere class.
+     * Now you need to adapt it to work with the new architecture:
+     * 
+     * 1. Copy your intersection algorithm from the old code
+     * 2. Instead of returning t via reference parameter, store it in record.t
+     * 3. Calculate the hit point: record.point = ray.at(t)
+     * 4. Calculate the outward normal: outward_normal = (record.point - center) / radius
+     * 5. Use record.set_face_normal(ray, outward_normal) to set the normal
+     * 6. Store the material: record.material = this->material
+     * 7. Return true if intersection found, false otherwise
+     * 
+     * HINT: The intersection math is the SAME as before!
+     * Only the way you package the results has changed.
+     * 
+     * REFRESHER - Ray-Sphere Intersection:
+     * ====================================
+     * 
+     * Ray: P(t) = origin + t * direction
+     * Sphere: (P - C) · (P - C) = r²
+     * 
+     * Substitute and rearrange to get quadratic equation:
+     * at² + 2bt + c = 0
+     * 
      * Where:
-     * a = direction · direction (squared length of direction)
-     * b' = oc · direction
-     * c = (oc · oc) - r²
-     *
-     * Discriminant: Δ = b'² - ac
-     * - If Δ < 0: No intersection (ray misses sphere)
-     * - If Δ = 0: One intersection (ray is tangent to sphere)
-     * - If Δ > 0: Two intersections (ray enters and exits sphere)
-     *
-     * Solutions: t = (-b' ± √Δ) / a
-     *
-     * IMPLEMENTATION:
-     * The code first checks the closer root (-b' - √Δ)/a. If it's in the valid
-     * range [t_min, t_max], we return it immediately. Otherwise, we check the
-     * farther root (-b' + √Δ)/a. This ensures we always get the closest valid
-     * intersection in front of the ray.
+     * oc = ray.origin - center
+     * a = dot(ray.direction, ray.direction)
+     * b = dot(oc, ray.direction)
+     * c = dot(oc, oc) - radius²
+     * 
+     * discriminant = b² - ac
+     * 
+     * If discriminant < 0: no intersection
+     * If discriminant >= 0: 
+     *   t = (-b ± sqrt(discriminant)) / a
+     *   Try closer root first (-), then farther root (+)
+     *   Accept first t in range [t_min, t_max]
      */
-    bool intersect(const Ray& ray, float t_min, float t_max, float& t) const {
-        // Vector from sphere center to ray origin
+    virtual bool hit(const Ray& ray, float t_min, float t_max, HitRecord& record) const override {
+        // YOUR CODE HERE
+        // Implement the ray-sphere intersection
+        // Fill in the HitRecord with all required information
+        // Return true if hit, false if miss
         glm::vec3 oc = ray.origin - center;
-
-        // Quadratic coefficients (using optimized form)
+        
         float a = glm::dot(ray.direction, ray.direction);
         float b = glm::dot(oc, ray.direction);
         float c = glm::dot(oc, oc) - radius * radius;
-        
-        // Calculate discriminant
         float discriminant = b * b - a * c;
 
         if (discriminant < 0) {
-            return false; // No intersection - ray misses sphere
+            return false; // No intersection
         }
-        
+
         float sqrt_discriminant = sqrt(discriminant);
+        // Find the nearest root that lies in the acceptable range
 
-        // Check the closer root first: (-b - √discriminant) / a
-        float temp = (-b - sqrt_discriminant) / a;
-        if (temp < t_max && temp > t_min) {
-            t = temp;
-            return true;
-        }
+        float root = (-b - sqrt_discriminant) / a;
         
-        // Check the farther root: (-b + √discriminant) / a
-        temp = (-b + sqrt_discriminant) / a;
-        if (temp < t_max && temp > t_min) {
-            t = temp;
-            return true;
+        if (root < t_min || root > t_max) {
+            root = (-b + sqrt_discriminant) / a;
+            if (root < t_min || root > t_max) {
+                return false; // No valid intersection in range
+            }
         }
 
-        return false; // Both roots outside valid range
-    }
+        // Fill in the hit record
+        record.t = root;
+        record.point = ray.at(record.t);
 
-    /**
-     * @brief Calculate the surface normal at a given point on the sphere
-     * @param point A point on the sphere's surface
-     * @return The outward-pointing unit normal vector at that point
-     *
-     * MATHEMATICAL DERIVATION:
-     * ========================
-     *
-     * For a sphere centered at C, the normal at any point P on the surface
-     * is simply the vector from the center to that point, normalized:
-     *
-     * N = (P - C) / ||P - C||
-     * N = (P - C) / r
-     *
-     * Since P is on the sphere surface, ||P - C|| = r
-     *
-     * The normal always points outward from the sphere's center.
-     *
-     * In ray tracing, normals are used for:
-     * - Shading calculations (Lambert's law, Phong shading)
-     * - Determining reflection directions
-     * - Determining if ray hits front face or back face
-     *
-     * IMPLEMENTATION:
-     * The function computes (point - center) to get the vector from center to point,
-     * then normalizes it to unit length using GLM's normalize(). This gives us the
-     * outward-pointing surface normal, which is essential for lighting calculations.
-     *
-     * Example:
-     * For a unit sphere at origin, the point (0, 1, 0) has normal (0, 1, 0).
-     * For a sphere centered at (1, 0, 0), the point (1, 2, 0) has normal (0, 1, 0).
-     */
-    glm::vec3 normal_at(const glm::vec3& point) const {
-        return glm::normalize(point - center);
+        glm::vec3 outward_normal = (record.point - center) / radius;
+        record.set_face_normal(ray, outward_normal);
+
+        record.material = this->material;
+        
+        return true;
     }
+    
+    /**
+     * @brief Get the sphere's center (useful for debugging and testing)
+     * @return The center position
+     */
+    glm::vec3 get_center() const { return center; }
+    
+    /**
+     * @brief Get the sphere's radius (useful for debugging and testing)
+     * @return The radius
+     */
+    float get_radius() const { return radius; }
 };
 
 /**
- * CONCEPTUAL NOTES FOR RAY TRACING:
+ * ===================================================================================
+ * REFACTORING NOTES - OLD vs NEW
+ * ===================================================================================
  * 
- * 1. Why t_min and t_max?
- *    - t_min (usually small positive value like 0.001): Prevents self-intersection
- *      When a ray starts from a surface, floating-point errors might make it
- *      immediately intersect that same surface again. t_min > 0 avoids this.
- *    - t_max: Optimization to only consider intersections within a certain range
+ * OLD DESIGN:
+ * -----------
+ * class Sphere {
+ *     glm::vec3 center, color;
+ *     float radius;
+ *     bool intersect(ray, t_min, t_max, t&) const;
+ *     glm::vec3 normal_at(point) const;
+ *     glm::vec3 color; // Stored directly
+ * };
  * 
- * 2. Multiple Intersections:
- *    - A ray can intersect a sphere at 0, 1, or 2 points
- *    - We usually want the closest positive intersection (smallest t > 0)
- *    - The first solution t₁ = (-b - √Δ)/2a is always closer than t₂ = (-b + √Δ)/2a
+ * Problems:
+ * - Can't treat different shapes uniformly
+ * - Color mixed with geometry
+ * - Each shape needs its own loop in ray tracer
+ * - Hard to extend with new features
  * 
- * 3. Inside vs Outside:
- *    - If ray origin is inside sphere: first intersection is negative, second is positive
- *    - If ray origin is outside: both intersections are positive (if they exist)
- *    - We typically only render the outside of spheres in basic ray tracers
+ * NEW DESIGN:
+ * -----------
+ * class Sphere : public Hittable {
+ *     glm::vec3 center;
+ *     float radius;
+ *     std::shared_ptr<Material> material;
+ *     virtual bool hit(ray, t_min, t_max, HitRecord&) const override;
+ * };
  * 
- * 4. Normal Direction:
- *    - Normals point outward by definition
- *    - To determine if ray hits front face: check if ray.direction · normal < 0
- *    - For transparent objects, you might need to handle internal reflections
+ * Benefits:
+ * - Polymorphism: treat all shapes the same way
+ * - Separation of concerns: geometry vs material
+ * - Easy to add new shapes without changing existing code
+ * - Material system enables complex shading
+ * - HitRecord bundles all intersection data together
+ * 
+ * ===================================================================================
+ * MIGRATION GUIDE
+ * ===================================================================================
+ * 
+ * If you had working code before:
+ * 
+ * 1. Your intersection MATH doesn't change
+ * 2. Your normal calculation doesn't change
+ * 3. Only the way you PACKAGE results changes:
+ *    
+ *    Before:
+ *      t = computed_value;
+ *      return true;
+ *    
+ *    After:
+ *      record.t = computed_value;
+ *      record.point = ray.at(computed_value);
+ *      record.set_face_normal(ray, outward_normal);
+ *      record.material = this->material;
+ *      return true;
+ * 
+ * 4. Remove the separate normal_at() function - it's now integrated
+ * 5. Remove the color member - it's now in the Material
+ * 
+ * ===================================================================================
+ * WHY THIS REFACTORING MATTERS
+ * ===================================================================================
+ * 
+ * With the old design, the main rendering loop looked like:
+ * 
+ *   for (sphere : spheres) {
+ *       if (sphere.intersect(...)) { ... }
+ *   }
+ *   for (plane : planes) {
+ *       if (plane.intersect(...)) { ... }
+ *   }
+ *   for (triangle : triangles) {
+ *       if (triangle.intersect(...)) { ... }
+ *   }
+ * 
+ * With the new design:
+ * 
+ *   for (object : scene.objects) {  // All shapes in one list!
+ *       if (object->hit(...)) { ... }
+ *   }
+ * 
+ * This is the power of polymorphism - write code once, works for all types!
+ * 
+ * ===================================================================================
+ * SMART POINTERS - WHY std::shared_ptr?
+ * ===================================================================================
+ * 
+ * Material is stored as std::shared_ptr<Material> because:
+ * 
+ * 1. Multiple objects can share the same material
+ *    sphere1->material points to same material as sphere2->material
+ *    Saves memory and allows easy updates
+ * 
+ * 2. Automatic memory management
+ *    When last object using a material is destroyed, material is freed
+ *    No manual delete needed - no memory leaks!
+ * 
+ * 3. Polymorphic behavior
+ *    Material is abstract - we store Lambertian, Metal, or Dielectric
+ *    shared_ptr handles the polymorphic deletion correctly
+ * 
+ * Example usage:
+ *   auto red_diffuse = std::make_shared<Lambertian>(vec3(1, 0, 0));
+ *   auto sphere1 = std::make_shared<Sphere>(center1, radius1, red_diffuse);
+ *   auto sphere2 = std::make_shared<Sphere>(center2, radius2, red_diffuse);
+ *   // Both spheres share the same material!
+ * 
+ * ===================================================================================
  */
