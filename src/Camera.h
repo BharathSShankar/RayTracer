@@ -4,30 +4,15 @@
 #include "Ray.h"
 
 /**
- * @brief Camera class - Configurable virtual camera for ray tracing
- * 
- * A camera in ray tracing defines:
- * - Position in 3D space (where we're looking from)
- * - Orientation (what direction we're looking)
- * - Field of view (how wide the view is)
- * - Aspect ratio (width vs height)
- * - Up direction (which way is "up")
- * 
- * LEARNING OBJECTIVES:
- * - Understand camera coordinate systems
- * - Learn about look-at camera model
- * - Practice vector mathematics (cross product, normalization)
- * - Understand field of view and perspective projection
+ * @brief Configurable look-at camera for ray tracing
  */
 class Camera {
 private:
-    glm::vec3 origin;              // Camera position (eye point)
-    glm::vec3 lower_left_corner;   // Bottom-left corner of the image plane
-    glm::vec3 horizontal;          // Horizontal extent of the image plane
-    glm::vec3 vertical;            // Vertical extent of the image plane
-    
-    // Camera coordinate system basis vectors
-    glm::vec3 u, v, w;             // Right, up, and backward unit vectors
+    glm::vec3 origin;
+    glm::vec3 lower_left_corner;
+    glm::vec3 horizontal;
+    glm::vec3 vertical;
+    glm::vec3 u, v, w;  // Camera basis vectors
     
 public:
     /**
@@ -37,109 +22,10 @@ public:
      * @param vup "Up" direction vector
      * @param vfov Vertical field of view in degrees
      * @param aspect_ratio Width / height ratio
-     * 
-     * TODO: Implement this constructor!
-     * 
-     * TASK:
-     * Build a camera that can be positioned anywhere, looking at any point,
-     * with configurable field of view.
-     * 
-     * CAMERA COORDINATE SYSTEM:
-     * =========================
-     * 
-     * We need to build an orthonormal basis (three perpendicular unit vectors):
-     * - w: Points from look_at toward look_from (opposite of view direction)
-     * - u: Points to the right of the camera
-     * - v: Points upward in the camera's frame
-     * 
-     * STEP-BY-STEP CONSTRUCTION:
-     * 
-     * 1. Calculate w (backward direction):
-     *    w = normalize(look_from - look_at)
-     *    This points from the target toward the camera (backward)
-     * 
-     * 2. Calculate u (right direction):
-     *    u = normalize(cross(vup, w))
-     *    Cross product of "up" and "backward" gives "right"
-     *    This is perpendicular to both vup and w
-     * 
-     * 3. Calculate v (true up direction):
-     *    v = cross(w, u)
-     *    Already normalized because w and u are orthonormal unit vectors
-     *    This gives the actual "up" direction for the camera
-     * 
-     * VIEWPORT CALCULATION:
-     * =====================
-     * 
-     * The viewport is the virtual screen in the 3D world that we project onto.
-     * 
-     * 1. Convert vertical FOV from degrees to radians:
-     *    theta = vfov * pi / 180
-     * 
-     * 2. Calculate viewport height:
-     *    h = tan(theta / 2)
-     *    viewport_height = 2.0 * h
-     *    (At focal length 1, the viewport height is 2 * tan(theta/2))
-     * 
-     * 3. Calculate viewport width:
-     *    viewport_width = aspect_ratio * viewport_height
-     * 
-     * 4. Calculate the vectors spanning the viewport:
-     *    horizontal = viewport_width * u
-     *    vertical = viewport_height * v
-     * 
-     * 5. Calculate lower-left corner of the viewport:
-     *    focal_length = 1.0  (for now, distance to image plane)
-     *    lower_left_corner = origin - horizontal/2 - vertical/2 - focal_length * w
-     * 
-     *    Why?
-     *    - Start at camera origin
-     *    - Move left by half the viewport width: - horizontal/2
-     *    - Move down by half the viewport height: - vertical/2
-     *    - Move forward by focal length: - focal_length * w (remember w points backward!)
-     * 
-     * IMPLEMENTATION:
-     * 
-     *   Camera(vec3 look_from, vec3 look_at, vec3 vup, float vfov, float aspect_ratio) {
-     *       // Step 1: Calculate viewport dimensions
-     *       float theta = vfov * M_PI / 180.0f;
-     *       float h = tan(theta / 2.0f);
-     *       float viewport_height = 2.0f * h;
-     *       float viewport_width = aspect_ratio * viewport_height;
-     *       
-     *       // Step 2: Calculate camera basis vectors
-     *       w = normalize(look_from - look_at);
-     *       u = normalize(cross(vup, w));
-     *       v = cross(w, u);
-     *       
-     *       // Step 3: Set camera properties
-     *       origin = look_from;
-     *       horizontal = viewport_width * u;
-     *       vertical = viewport_height * v;
-     *       
-     *       float focal_length = 1.0f;
-     *       lower_left_corner = origin - horizontal/2.0f - vertical/2.0f - focal_length * w;
-     *   }
-     * 
-     * HINTS:
-     * - Use glm::normalize() for normalization
-     * - Use glm::cross() for cross product
-     * - Use glm::tan() for tangent
-     * - M_PI might be defined in <cmath>, or use 3.14159265358979323846f
-     * - Remember: w points BACKWARD (from look_at to look_from)
-     * 
-     * UNDERSTANDING THE MATH:
-     * - Field of view determines how "wide" the view is
-     * - Larger FOV = wider view (fish-eye effect)
-     * - Smaller FOV = narrower view (telephoto effect)
-     * - Default FOV around 60-90 degrees is typical
-     * - tan(θ/2) comes from the triangle formed by viewport and focal length
-     * 
-     * DEBUGGING:
-     * - Start with look_from = (0, 0, 0), look_at = (0, 0, -1), vup = (0, 1, 0)
-     * - This should give you a camera at origin looking down -Z axis
-     * - Verify u, v, w are orthonormal (perpendicular unit vectors)
-     * - Print them out and check: w should be (0, 0, 1), u should be (1, 0, 0), v should be (0, 1, 0)
+     *
+     * Builds an orthonormal camera basis (u, v, w) and calculates viewport dimensions
+     * based on the field of view and aspect ratio. The viewport represents the virtual
+     * screen in 3D space that rays are cast through.
      */
     Camera(const glm::vec3& look_from, const glm::vec3& look_at, const glm::vec3& vup,
            float vfov, float aspect_ratio) {
@@ -171,25 +57,9 @@ public:
      * @param s Horizontal coordinate in [0, 1] (0 = left, 1 = right)
      * @param t Vertical coordinate in [0, 1] (0 = bottom, 1 = top)
      * @return Ray from camera through the (s, t) point on the image plane
-     * 
-     * TODO: Implement this function (it's similar to before, but simplified)
-     * 
-     * TASK:
-     * Generate a ray from the camera origin through a point on the image plane.
-     * 
-     * ALGORITHM:
-     * 1. Calculate the point on the image plane:
-     *    point = lower_left_corner + s * horizontal + t * vertical
-     * 
-     * 2. Calculate ray direction from origin to that point:
-     *    direction = point - origin
-     * 
-     * 3. Create and return the ray:
-     *    return Ray(origin, direction)
-     * 
-     * HINT:
-     * This is exactly the same as your previous get_ray() function!
-     * The complicated math was in the constructor.
+     *
+     * Interpolates across the viewport to find the target point, then creates
+     * a ray from the camera origin through that point.
      */
     Ray get_ray(float s, float t) const {
         glm::vec3 point = lower_left_corner + s * horizontal + t * vertical;

@@ -43,16 +43,16 @@
 
 ## PHASE 2: MORE PRIMITIVES
 
-- [ ] Implement `Plane::hit()` in `src/Plane.h`
+- [x] Implement `Plane::hit()` in `src/Plane.h`
   - Ray-plane intersection
   - Test with ground plane
 
-- [ ] Implement `Triangle::hit()` in `src/Triangle.h`
+- [x] Implement `Triangle::hit()` in `src/Triangle.h`
   - Möller-Trumbore algorithm
   - Test with a single triangle
   - Build simple shapes from triangles
 
-- [ ] Implement `Box::hit()` in `src/Box.h`
+- [x] Implement `Box::hit()` in `src/Box.h`
   - Slab method
   - Test with cube
   - Create room from boxes

@@ -46,145 +46,232 @@ void set_pixel(SDL_Surface* surface, int x, int y, const glm::vec3& color) {
 // ========== RAY TRACING CORE FUNCTIONS ==========
 
 /**
- * @brief The Color Function - Now using polymorphic architecture
- * 
- * TODO: Update this function to use the new Hittable interface
- * 
- * CHANGES FROM OLD VERSION:
- * - Instead of std::vector<Sphere>, use Scene object
- * - Instead of sphere.intersect(), use scene.hit()
- * - scene.hit() returns a HitRecord with all intersection info
- * - For now, still use normal-based coloring for visualization
- * 
- * TASK:
- * 1. Change parameter from std::vector<Sphere>& to const Scene&
- * 2. Call scene.hit(ray, t_min, t_max, record)
- * 3. If hit, extract normal from record and use for coloring
- * 4. If no hit, return background gradient
- * 
- * IMPLEMENTATION OUTLINE:
- * 
- *   glm::vec3 trace_ray(const Ray& ray, const Scene& scene) {
- *       HitRecord record;
- *       
- *       if (scene.hit(ray, 0.001f, infinity, record)) {
- *           // Hit something! Use normal for color
- *           return 0.5f * (record.normal + glm::vec3(1.0f));
- *       }
- *       
- *       // No hit - return sky gradient
- *       glm::vec3 unit_direction = glm::normalize(ray.direction);
- *       float t = 0.5f * (unit_direction.y + 1.0f);
- *       return (1.0f - t) * glm::vec3(1.0f) + t * glm::vec3(0.5f, 0.7f, 1.0f);
- *   }
- * 
- * LATER: You'll add material-based shading and recursive ray tracing here
+ * @brief Trace a ray through the scene and return its color
+ *
+ * Currently visualizes surface normals by converting them to RGB colors.
+ * Phase 3 will add material-based shading and recursive ray tracing.
  */
 glm::vec3 trace_ray(const Ray& ray, const Scene& scene) {
-    // YOUR CODE HERE
-    // For now, just visualize normals (like before)
-    // Later, you'll add material scattering and recursive rays
     HitRecord record;
+    
     if (scene.hit(ray, 0.001f, std::numeric_limits<float>::infinity(), record)) {
+        // Visualize normal as color (Phase 1-2 approach)
         return 0.5f * (record.normal + glm::vec3(1.0f));
     }
-    // Placeholder: return background
+    
+    // Sky gradient background
     glm::vec3 unit_direction = glm::normalize(ray.direction);
     float t = 0.5f * (unit_direction.y + 1.0f);
     return (1.0f - t) * glm::vec3(1.0f, 1.0f, 1.0f) + t * glm::vec3(0.5f, 0.7f, 1.0f);
 }
 
-// ========== SCENE SETUP ==========
+// ========== SCENE COMPOSITION EXAMPLES ==========
 
 /**
- * @brief Create a sample scene with multiple objects
- * 
- * TODO: Implement this function to create an interesting scene
- * 
- * TASK:
- * Create a scene demonstrating the new architecture with:
- * 1. Multiple spheres of different sizes and colors
- * 2. A large ground sphere or plane
- * 3. (Optional) Experiment with other primitives
- * 
- * EXAMPLE SCENE CONSTRUCTION:
- * 
- *   Scene create_scene() {
- *       Scene scene;
- *       
- *       // Create materials (for now, just use simple placeholders)
- *       // Later you'll implement actual Material classes
- *       auto red_material = std::make_shared<Lambertian>(glm::vec3(1.0f, 0.3f, 0.3f));
- *       auto blue_material = std::make_shared<Lambertian>(glm::vec3(0.3f, 0.3f, 1.0f));
- *       auto green_material = std::make_shared<Lambertian>(glm::vec3(0.3f, 1.0f, 0.3f));
- *       
- *       // Add spheres
- *       scene.add(std::make_shared<Sphere>(
- *           glm::vec3(0.0f, 0.0f, -1.0f),     // Center
- *           0.5f,                              // Radius
- *           red_material                       // Material
- *       ));
- *       
- *       scene.add(std::make_shared<Sphere>(
- *           glm::vec3(1.0f, 0.0f, -1.0f),
- *           0.3f,
- *           blue_material
- *       ));
- *       
- *       scene.add(std::make_shared<Sphere>(
- *           glm::vec3(-1.0f, 0.0f, -1.0f),
- *           0.3f,
- *           green_material
- *       ));
- *       
- *       // Add ground - large sphere or plane
- *       // Option 1: Giant sphere as ground
- *       scene.add(std::make_shared<Sphere>(
- *           glm::vec3(0.0f, -100.5f, -1.0f),  // Far below
- *           100.0f,                            // Huge radius
- *           green_material                     // Ground color
- *       ));
- *       
- *       // Option 2: Infinite plane as ground (uncomment to use)
- *       // scene.add(std::make_shared<Plane>(
- *       //     glm::vec3(0.0f, -0.5f, 0.0f),   // Point on plane
- *       //     glm::vec3(0.0f, 1.0f, 0.0f),    // Normal (pointing up)
- *       //     green_material                   // Ground color
- *       // ));
- *       
- *       return scene;
- *   }
- * 
- * CREATIVE IDEAS:
- * - Create a "solar system" with orbiting spheres
- * - Build a simple room with planes as walls
- * - Create a pyramid from triangles
- * - Make a Minecraft-style landscape with boxes
- * - Random sphere field for stress testing
- * 
- * IMPORTANT NOTES:
- * - Materials won't work until you implement the Material classes!
- * - For now, you'll only see normal-based coloring
- * - Z-axis: negative values are in front of camera
- * - Y-axis: positive is up
- * - X-axis: positive is right
+ * @brief Scene 1: Basic primitives showcase
+ * Demonstrates spheres, plane, and basic layout
  */
-Scene create_scene() {
+Scene create_basic_scene() {
     Scene scene;
     
-    // YOUR CODE HERE
-    // Create materials
-    // Add objects to the scene
-    // Be creative! Try different primitives
+    // Placeholder materials (materials won't actually work until Phase 3)
+    auto material = nullptr;
     
-    // For now, add at least one sphere so something renders
-    // (You'll need to implement Sphere::hit() first!)
-    scene.add(std::make_shared<Sphere>(
-        glm::vec3(0.0f, 0.0f, -1.0f), // Center
-        0.5f,                        // Radius
-        nullptr                      // Placeholder material
+    // Three spheres at different positions
+    scene.add(std::make_shared<Sphere>(glm::vec3(0.0f, 0.0f, -3.0f), 0.5f, material));
+    scene.add(std::make_shared<Sphere>(glm::vec3(-1.2f, 0.3f, -2.5f), 0.4f, material));
+    scene.add(std::make_shared<Sphere>(glm::vec3(1.0f, -0.2f, -2.0f), 0.3f, material));
+    
+    // Ground plane
+    scene.add(std::make_shared<Plane>(
+        glm::vec3(0.0f, -0.5f, 0.0f),
+        glm::vec3(0.0f, 1.0f, 0.0f),
+        material
     ));
+    
     return scene;
+}
+
+/**
+ * @brief Scene 2: Triangle pyramid
+ * Demonstrates triangle primitives forming a 3D shape
+ */
+Scene create_pyramid_scene() {
+    Scene scene;
+    auto material = nullptr;
+    
+    // Pyramid apex
+    glm::vec3 apex(0.0f, 1.0f, -3.0f);
+    
+    // Base corners
+    glm::vec3 base1(-0.7f, -0.5f, -2.3f);
+    glm::vec3 base2(0.7f, -0.5f, -2.3f);
+    glm::vec3 base3(0.7f, -0.5f, -3.7f);
+    glm::vec3 base4(-0.7f, -0.5f, -3.7f);
+    
+    // Four triangle faces
+    scene.add(std::make_shared<Triangle>(apex, base2, base1, material)); // Front
+    scene.add(std::make_shared<Triangle>(apex, base3, base2, material)); // Right
+    scene.add(std::make_shared<Triangle>(apex, base4, base3, material)); // Back
+    scene.add(std::make_shared<Triangle>(apex, base1, base4, material)); // Left
+    
+    // Ground plane
+    scene.add(std::make_shared<Plane>(
+        glm::vec3(0.0f, -0.5f, 0.0f),
+        glm::vec3(0.0f, 1.0f, 0.0f),
+        material
+    ));
+    
+    return scene;
+}
+
+/**
+ * @brief Scene 3: Box composition
+ * Demonstrates box primitives - simple room or Minecraft-style blocks
+ */
+Scene create_box_scene() {
+    Scene scene;
+    auto material = nullptr;
+    
+    // Platform of boxes
+    scene.add(std::make_shared<Box>(
+        glm::vec3(-1.0f, -0.5f, -2.5f),
+        glm::vec3(-0.3f, -0.2f, -3.2f),
+        material
+    ));
+    
+    scene.add(std::make_shared<Box>(
+        glm::vec3(0.3f, -0.5f, -2.5f),
+        glm::vec3(1.0f, -0.1f, -3.2f),
+        material
+    ));
+    
+    // Floating box
+    scene.add(std::make_shared<Box>(
+        glm::vec3(-0.3f, 0.5f, -3.0f),
+        glm::vec3(0.3f, 1.0f, -3.5f),
+        material
+    ));
+    
+    // Ground plane
+    scene.add(std::make_shared<Plane>(
+        glm::vec3(0.0f, -0.5f, 0.0f),
+        glm::vec3(0.0f, 1.0f, 0.0f),
+        material
+    ));
+    
+    return scene;
+}
+
+/**
+ * @brief Scene 4: Mixed primitives
+ * Combines all primitive types in one scene
+ */
+Scene create_mixed_scene() {
+    Scene scene;
+    auto material = nullptr;
+    
+    // Sphere
+    scene.add(std::make_shared<Sphere>(glm::vec3(-0.8f, 0.2f, -2.5f), 0.4f, material));
+    
+    // Box
+    scene.add(std::make_shared<Box>(
+        glm::vec3(0.3f, -0.3f, -2.8f),
+        glm::vec3(0.9f, 0.3f, -3.4f),
+        material
+    ));
+    
+    // Triangle (standing like a wall)
+    scene.add(std::make_shared<Triangle>(
+        glm::vec3(-0.3f, -0.5f, -3.5f),
+        glm::vec3(0.3f, -0.5f, -3.5f),
+        glm::vec3(0.0f, 0.7f, -3.5f),
+        material
+    ));
+    
+    // Back wall plane
+    scene.add(std::make_shared<Plane>(
+        glm::vec3(0.0f, 0.0f, -5.0f),
+        glm::vec3(0.0f, 0.0f, 1.0f),
+        material
+    ));
+    
+    // Ground plane
+    scene.add(std::make_shared<Plane>(
+        glm::vec3(0.0f, -0.5f, 0.0f),
+        glm::vec3(0.0f, 1.0f, 0.0f),
+        material
+    ));
+    
+    return scene;
+}
+
+/**
+ * @brief Scene 5: Cornell box inspired
+ * Simple room with objects inside
+ */
+Scene create_cornell_box_scene() {
+    Scene scene;
+    auto material = nullptr;
+    
+    // Floor
+    scene.add(std::make_shared<Plane>(
+        glm::vec3(0.0f, -1.0f, 0.0f),
+        glm::vec3(0.0f, 1.0f, 0.0f),
+        material
+    ));
+    
+    // Ceiling
+    scene.add(std::make_shared<Plane>(
+        glm::vec3(0.0f, 1.0f, 0.0f),
+        glm::vec3(0.0f, -1.0f, 0.0f),
+        material
+    ));
+    
+    // Back wall
+    scene.add(std::make_shared<Plane>(
+        glm::vec3(0.0f, 0.0f, -5.0f),
+        glm::vec3(0.0f, 0.0f, 1.0f),
+        material
+    ));
+    
+    // Left wall
+    scene.add(std::make_shared<Plane>(
+        glm::vec3(-2.0f, 0.0f, 0.0f),
+        glm::vec3(1.0f, 0.0f, 0.0f),
+        material
+    ));
+    
+    // Right wall
+    scene.add(std::make_shared<Plane>(
+        glm::vec3(2.0f, 0.0f, 0.0f),
+        glm::vec3(-1.0f, 0.0f, 0.0f),
+        material
+    ));
+    
+    // Two boxes inside
+    scene.add(std::make_shared<Box>(
+        glm::vec3(-0.8f, -1.0f, -3.0f),
+        glm::vec3(-0.2f, -0.2f, -3.6f),
+        material
+    ));
+    
+    scene.add(std::make_shared<Box>(
+        glm::vec3(0.3f, -1.0f, -2.5f),
+        glm::vec3(0.8f, 0.0f, -3.0f),
+        material
+    ));
+    
+    return scene;
+}
+
+// Select which scene to use (change this to try different compositions)
+Scene create_scene() {
+    // return create_basic_scene();
+    // return create_pyramid_scene();
+    // return create_box_scene();
+    return create_mixed_scene();
+    // return create_cornell_box_scene();
 }
 
 // ========== RENDERING ==========
@@ -246,62 +333,13 @@ int main(int argc, char* argv[]) {
     
     SDL_Surface* surface = SDL_GetWindowSurface(window);
     
-    /**
-     * TODO: Create camera with configurable parameters
-     * 
-     * TASK:
-     * Experiment with different camera positions and settings
-     * 
-     * EXAMPLES:
-     * 
-     * Default camera (looking at origin from front):
-     *   Camera camera(
-     *       glm::vec3(0.0f, 0.0f, 0.0f),    // Position
-     *       glm::vec3(0.0f, 0.0f, -1.0f),   // Look at
-     *       glm::vec3(0.0f, 1.0f, 0.0f),    // Up direction
-     *       90.0f,                           // Vertical FOV
-     *       ASPECT_RATIO                     // Aspect ratio
-     *   );
-     * 
-     * Bird's eye view:
-     *   Camera camera(
-     *       glm::vec3(0.0f, 5.0f, 0.0f),    // High above scene
-     *       glm::vec3(0.0f, 0.0f, -1.0f),   // Looking down and forward
-     *       glm::vec3(0.0f, 0.0f, -1.0f),   // -Z is up for this camera
-     *       60.0f,
-     *       ASPECT_RATIO
-     *   );
-     * 
-     * Angled view:
-     *   Camera camera(
-     *       glm::vec3(-2.0f, 2.0f, 1.0f),   // Offset position
-     *       glm::vec3(0.0f, 0.0f, -1.0f),   // Looking at scene
-     *       glm::vec3(0.0f, 1.0f, 0.0f),    // Y is up
-     *       60.0f,
-     *       ASPECT_RATIO
-     *   );
-     * 
-     * Try different FOV values:
-     * - 20-30°: Telephoto (compressed perspective)
-     * - 45-60°: Normal (natural perspective)
-     * - 90-120°: Wide angle (exaggerated perspective)
-     */
-    
-    // Default simple camera (update this!)
-    //Camera camera(
-    //    glm::vec3(0.0f, 0.0f, 0.0f),     // Camera position
-    //    glm::vec3(0.0f, 0.0f, -1.0f),    // Look at point
-    //    glm::vec3(0.0f, 1.0f, 0.0f),     // Up vector
-    //    90.0f,                            // Vertical FOV in degrees
-    //    ASPECT_RATIO                      // Aspect ratio
-    //);
-    
+    // Camera setup - try different positions to view different scenes
     Camera camera(
-        glm::vec3(-2.0f, 2.0f, 1.0f),    // Offset position
-        glm::vec3(0.0f, 0.0f, -1.0f),   // Looking at Scene
-        glm::vec3(0.0f, 1.0f, 0.0f),   // Y is up
-        60.0f,
-        ASPECT_RATIO
+        glm::vec3(-2.0f, 1.5f, 1.0f),    // Camera position
+        glm::vec3(0.0f, 0.0f, -3.0f),    // Look at point
+        glm::vec3(0.0f, 1.0f, 0.0f),     // Up vector
+        60.0f,                            // Vertical FOV in degrees
+        ASPECT_RATIO                      // Aspect ratio
     );
 
     // Create scene

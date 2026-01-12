@@ -5,29 +5,13 @@
 #include <memory>
 
 /**
- * @brief Infinite Plane primitive
- * 
- * A plane is defined by:
- * - A point on the plane
- * - A normal vector perpendicular to the plane
- * 
- * Mathematical representation:
- * All points P on the plane satisfy: (P - P₀) · N = 0
- * Where P₀ is a point on the plane and N is the normal
- * 
- * Equivalent form: N · P = d, where d = N · P₀
- * 
- * LEARNING OBJECTIVES:
- * - Implement ray-plane intersection
- * - Understand dot product applications in geometry
- * - Learn about parametric ray equations
- * - Practice inheritance and virtual function implementation
+ * @brief Infinite plane primitive defined by point and normal
  */
 class Plane : public Hittable {
 private:
-    glm::vec3 point;                      // A point on the plane
-    glm::vec3 normal;                     // Normal vector (should be normalized)
-    std::shared_ptr<Material> material;   // Material properties
+    glm::vec3 point;
+    glm::vec3 normal;
+    std::shared_ptr<Material> material;
     
 public:
     /**
@@ -35,16 +19,6 @@ public:
      * @param point Any point that lies on the plane
      * @param normal The normal vector (will be normalized internally)
      * @param material The material for this plane
-     * 
-     * TODO: Implement constructor
-     * 
-     * TASK:
-     * 1. Store the point
-     * 2. Normalize the normal vector and store it
-     * 3. Store the material
-     * 
-     * HINT:
-     * Use glm::normalize() to ensure normal is a unit vector
      */
     Plane(const glm::vec3& point, const glm::vec3& normal, std::shared_ptr<Material> material)
         : point(point), normal(glm::normalize(normal)), material(material) {
@@ -58,77 +32,39 @@ public:
      * @param t_max Maximum valid t value
      * @param record Output hit record
      * @return true if intersection found
-     * 
-     * TODO: Implement this function!
-     * 
-     * RAY-PLANE INTERSECTION DERIVATION:
-     * ===================================
-     * 
-     * Ray equation: P(t) = origin + t * direction
-     * Plane equation: (P - point) · normal = 0
-     * 
-     * Substitute ray into plane equation:
-     * (origin + t * direction - point) · normal = 0
-     * 
-     * Expand:
-     * (origin - point) · normal + t * (direction · normal) = 0
-     * 
-     * Solve for t:
-     * t = -((origin - point) · normal) / (direction · normal)
-     * 
-     * Let's define:
-     * - denominator = direction · normal
-     * - numerator = (origin - point) · normal
-     * 
-     * Then: t = -numerator / denominator
-     * 
-     * SPECIAL CASES:
-     * 1. If denominator ≈ 0: Ray is parallel to plane (no intersection or infinite intersections)
-     * 2. If t < t_min or t > t_max: Intersection outside valid range
-     * 3. If numerator = 0: Ray origin is on the plane
-     * 
-     * IMPLEMENTATION STEPS:
-     * 1. Calculate denominator = dot(ray.direction, normal)
-     * 2. Check if abs(denominator) < epsilon (parallel case) → return false
-     * 3. Calculate numerator = dot(ray.origin - point, normal)
-     * 4. Calculate t = -numerator / denominator
-     * 5. Check if t is in valid range [t_min, t_max] → return false if not
-     * 6. Fill in HitRecord:
-     *    - record.t = t
-     *    - record.point = ray.at(t)
-     *    - record.set_face_normal(ray, normal)
-     *    - record.material = this->material
-     * 7. Return true
-     * 
-     * HINTS:
-     * - Use glm::dot() for dot products
-     * - Use a small epsilon like 1e-8 to check for parallel rays
-     * - Remember to use set_face_normal() to handle front/back faces correctly
-     * 
-     * DEBUGGING TIPS:
-     * - Test with a horizontal plane (normal = (0, 1, 0), point = (0, 0, 0))
-     * - Test with rays perpendicular to the plane
-     * - Test with rays parallel to the plane
-     * - Print out t values to ensure they're reasonable
+     *
+     * Solves for intersection using plane equation: (P - point) · normal = 0
+     * Returns false if ray is parallel to plane or intersection is out of range.
      */
     virtual bool hit(const Ray& ray, float t_min, float t_max, HitRecord& record) const override {
         // YOUR CODE HERE
         
         // Step 1: Calculate denominator
-        
+        float denominator = glm::dot(ray.direction, normal);
         // Step 2: Check for parallel ray
+        if (std::abs(denominator) < 1e-8) {
+            return false; // Ray is parallel to plane
+        }
         
         // Step 3: Calculate numerator
+        float numerator = glm::dot(ray.origin - point, normal);
         
         // Step 4: Calculate t
-        
+        float t = -numerator / denominator;
+
         // Step 5: Check valid range
-        
+        if (t < t_min || t > t_max) {
+            return false; // Intersection outside valid range
+        }
+
         // Step 6: Fill HitRecord
+        record.t = t;
+        record.point = ray.at(t);
+        record.set_face_normal(ray, normal);
+        record.material = this->material;
         
         // Step 7: Return true
-        
-        return false; // Replace this
+        return true;
     }
 };
 
