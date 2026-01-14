@@ -57,7 +57,7 @@
   - Test with cube
   - Create room from boxes
 
-- [ ] Create complex scenes
+- [x] Create complex scenes
   - Mix different primitives
   - Experiment with compositions
 

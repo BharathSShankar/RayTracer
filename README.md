@@ -4,20 +4,22 @@ A from-scratch CPU-based ray tracer implementation in C++ with clean architectur
 
 ## ✨ Features
 
-**Phase 1-2 Complete:**
+**Phase 1-4 Complete:**
 - ✅ Multiple geometric primitives (Sphere, Plane, Triangle, Box)
 - ✅ Configurable look-at camera with FOV control
 - ✅ Polymorphic architecture for easy extensibility
 - ✅ Scene composition and management
-- ✅ Normal visualization rendering
-- ✅ Multiple example scenes
+- ✅ Material system (Lambertian, Metal, Dielectric)
+- ✅ Recursive ray tracing with realistic lighting
+- ✅ Anti-aliasing via multi-sampling
+- ✅ Gamma correction for proper color output
+- ✅ Depth of field (defocus blur)
+- ✅ Interactive scene switching (8 demo scenes)
 
-**Coming in Phase 3-5:**
-- 🔜 Material system (Lambertian, Metal, Dielectric)
-- 🔜 Recursive ray tracing with realistic lighting
-- 🔜 Anti-aliasing and gamma correction
-- 🔜 Multithreading optimization
-- 🔜 Bounding Volume Hierarchy (BVH)
+**Next: Phase 5 - Optimization:**
+- 🔜 Multithreading for faster rendering
+- 🔜 Bounding Volume Hierarchy (BVH) for acceleration
+- 🔜 Progressive rendering
 
 ## 🚀 Quick Start
 
@@ -29,23 +31,25 @@ make
 ./RayTracer
 ```
 
-### Try Different Scenes
-Edit [`src/main.cpp`](src/main.cpp) and uncomment different scene functions:
-```cpp
-Scene create_scene() {
-    // return create_basic_scene();
-    // return create_pyramid_scene();
-    // return create_box_scene();
-    return create_mixed_scene();  // Current
-    // return create_cornell_box_scene();
-}
-```
+### Controls
+- **1-8**: Switch between different demo scenes
+- **ESC**: Exit application
+
+### Demo Scenes
+1. **Basic spheres** - Diffuse materials
+2. **Metal showcase** - Reflective surfaces
+3. **Classic three-sphere** - Metal + diffuse
+4. **Pyramid** - Triangle primitives
+5. **Boxes** - AABB primitives with mixed materials
+6. **Mixed primitives** - All geometry types
+7. **Glass showcase** - Dielectric materials (glass, water, diamond)
+8. **All materials** - Diffuse, metal, and glass together
 
 ## 📁 Project Structure
 
 ```
 RayTracer/
-├── src/                    # Source code (clean, focused)
+├── src/                    # Source code (clean, production-ready)
 │   ├── main.cpp           # Entry point with scene compositions
 │   ├── Ray.h              # Ray class
 │   ├── Hittable.h         # Abstract base for all primitives
@@ -54,12 +58,12 @@ RayTracer/
 │   ├── Triangle.h         # Triangle primitive (Möller-Trumbore)
 │   ├── Box.h              # AABB primitive (slab method)
 │   ├── Scene.h            # Scene container
-│   ├── Camera.h           # Look-at camera
-│   └── Material.h         # Material system (Phase 3)
+│   ├── Camera.h           # Look-at camera with DOF
+│   └── Material.h         # Material system (Lambertian, Metal, Dielectric)
 │
 ├── docs/                   # Comprehensive documentation
 │   ├── README.md          # Documentation index
-│   ├── next-steps.md      # Your roadmap for Phase 3-5
+│   ├── next-steps.md      # Phase 5 roadmap and future features
 │   ├── primitives-reference.md    # Math & algorithms
 │   ├── camera-and-architecture.md # Design & patterns
 │   └── phase-1-2-guide.md # Original implementation guide
@@ -69,32 +73,44 @@ RayTracer/
 
 ## 📚 Documentation
 
-All educational content has been moved to [`docs/`](docs/):
+All educational content and roadmaps are in [`docs/`](docs/):
 
-- **[docs/next-steps.md](docs/next-steps.md)** - Complete roadmap for Phases 3-5
+- **[docs/next-steps.md](docs/next-steps.md)** - Phase 5 roadmap and advanced features
 - **[docs/primitives-reference.md](docs/primitives-reference.md)** - Mathematical details & algorithms
 - **[docs/camera-and-architecture.md](docs/camera-and-architecture.md)** - System design & patterns
 - **[docs/phase-1-2-guide.md](docs/phase-1-2-guide.md)** - Original learning guide
 
-Code files are now concise and implementation-focused. Check the docs for detailed explanations!
-
 ## 🎯 Current Status
 
-### Completed: Phase 1 & 2
+### ✅ Completed: Phase 1 & 2 - Geometry & Architecture
 - [x] Basic ray-object intersection
-- [x] Multiple primitive types
+- [x] Multiple primitive types (Sphere, Plane, Triangle, Box)
 - [x] Polymorphic architecture
-- [x] Camera system
+- [x] Camera system with configurable FOV
 - [x] Scene management
 - [x] Normal-based visualization
 
-### Next: Phase 3 - Materials
+### ✅ Completed: Phase 3 - Materials & Lighting
+- [x] Lambertian (diffuse) material system
+- [x] Metal (reflective) materials with fuzz control
+- [x] Dielectric (glass) materials with refraction
+- [x] Recursive ray tracing
+- [x] Realistic light transport
+- [x] Schlick approximation for Fresnel effect
+
+### ✅ Completed: Phase 4 - Image Quality
+- [x] Anti-aliasing via multi-sampling (configurable samples per pixel)
+- [x] Gamma correction (linear to sRGB)
+- [x] Depth of field with aperture control
+- [x] Defocus blur for realistic camera effects
+
+### 🚧 Next: Phase 5 - Optimization
 See [`docs/next-steps.md`](docs/next-steps.md) for your complete checklist.
 
 **Immediate next steps:**
-1. Implement `random_unit_vector()` helper
-2. Implement `Lambertian::scatter()`
-3. Update `trace_ray()` for recursive bounces
+1. Implement multithreading for parallel rendering
+2. Build BVH acceleration structure
+3. Add progressive rendering for better UX
 
 ## 🛠 Technologies
 
@@ -103,22 +119,27 @@ See [`docs/next-steps.md`](docs/next-steps.md) for your complete checklist.
 - **Rendering:** SDL2 (window & display)
 - **Build:** CMake
 
-## 🎨 Example Scenes
+## 🎨 Rendering Capabilities
 
-The project includes several pre-built scenes to test different primitives:
+The ray tracer currently supports:
 
-1. **Basic Scene** - Spheres and ground plane
-2. **Pyramid Scene** - Triangle mesh forming a pyramid
-3. **Box Scene** - AABB platforms and structures
-4. **Mixed Scene** - All primitives combined (current default)
-5. **Cornell Box** - Classic ray tracing test scene
+**Materials:**
+- **Lambertian (Diffuse)** - Matte surfaces with natural shading
+- **Metal** - Reflective surfaces with configurable fuzz
+- **Dielectric** - Glass, water, diamond with realistic refraction
 
-## 📖 Learning Resources
+**Effects:**
+- **Recursive Ray Tracing** - Realistic light bounces (up to 100 depth)
+- **Anti-Aliasing** - Smooth edges via multi-sampling (250 samples/pixel)
+- **Gamma Correction** - Proper sRGB color space conversion
+- **Depth of Field** - Camera blur simulation with aperture control
+- **Sky Gradient** - Procedural background
 
-- **Ray Tracing in One Weekend** - Peter Shirley (FREE online)
-- **Scratchapixel.com** - Best graphics math tutorials
-- **Physically Based Rendering** - Pharr, Jakob, Humphreys
-- See [`docs/next-steps.md`](docs/next-steps.md) for complete resource list
+**Primitives:**
+- **Sphere** - Quadratic equation solving
+- **Plane** - Dot product intersection
+- **Triangle** - Möller-Trumbore algorithm
+- **Box (AABB)** - Slab method intersection
 
 ## 🏗 Architecture Highlights
 
@@ -133,6 +154,17 @@ class Triangle : public Hittable { ... };
 // Easy to add new primitives!
 ```
 
+**Material System:**
+```cpp
+class Material {
+    virtual bool scatter(...) = 0;
+};
+
+class Lambertian : public Material { ... };
+class Metal : public Material { ... };
+class Dielectric : public Material { ... };
+```
+
 **Smart Pointers:**
 - Materials shared via `std::shared_ptr`
 - Automatic memory management
@@ -142,40 +174,51 @@ class Triangle : public Hittable { ... };
 - `Scene` IS-A `Hittable`
 - Enables recursive composition
 
-## 🔍 Key Algorithms
+## 📖 Learning Resources
 
-- **Sphere:** Quadratic equation solving
-- **Plane:** Dot product intersection
-- **Triangle:** Möller-Trumbore algorithm
-- **Box:** Slab method for AABB
-- **Scene:** Closest-hit search
-
-All algorithms detailed in [`docs/primitives-reference.md`](docs/primitives-reference.md)
+- **Ray Tracing in One Weekend** - Peter Shirley (FREE online)
+- **Scratchapixel.com** - Best graphics math tutorials
+- **Physically Based Rendering** - Pharr, Jakob, Humphreys
+- See [`docs/next-steps.md`](docs/next-steps.md) for complete resource list
 
 ## 🚧 Roadmap
 
-**Phase 3:** Materials & Lighting
-- Lambertian (diffuse) materials
-- Metal (reflective) materials  
-- Dielectric (glass) materials
-- Recursive ray tracing
-
-**Phase 4:** Image Quality
-- Anti-aliasing (multi-sampling)
-- Gamma correction
-- Depth of field (optional)
-
-**Phase 5:** Optimization
-- Multithreading
+**Phase 5: Optimization** ⬅️ Current Focus
+- Multithreading with thread pool
 - BVH acceleration structure
 - Progressive rendering
 
-## 📝 Notes
+**Future Advanced Features:**
+- Textures (image and procedural)
+- Mesh loading (OBJ format)
+- More primitives (cylinder, cone, torus)
+- Advanced materials (emissive, subsurface scattering)
+- Motion blur and camera animation
+- GPU acceleration (CUDA/OpenCL)
 
-- Code is clean and focused - docs have all the details
-- Start with simple scenes when testing new features
-- Profile before optimizing
-- Read the math in docs when stuck
+## ⚙️ Configuration
+
+Adjust rendering parameters in [`src/main.cpp`](src/main.cpp:1):
+
+```cpp
+const int SCREEN_WIDTH = 800;        // Image width
+const int SCREEN_HEIGHT = 600;       // Image height
+const int MAX_DEPTH = 100;           // Ray bounce limit
+const int SAMPLES_PER_PIXEL = 250;   // Anti-aliasing samples
+```
+
+Camera settings:
+```cpp
+Camera camera(
+    glm::vec3(-2.0f, 1.5f, 1.0f),  // Camera position
+    glm::vec3(0.0f, 0.0f, -3.0f),  // Look at point
+    glm::vec3(0.0f, 1.0f, 0.0f),   // Up vector
+    60.0f,                          // Vertical FOV (degrees)
+    ASPECT_RATIO,                   // Aspect ratio
+    0.1f,                           // Aperture (0.0 = no DOF)
+    distance_to_focus               // Focus distance
+);
+```
 
 ## 🎉 Acknowledgments
 
@@ -183,4 +226,4 @@ Based on "Ray Tracing in One Weekend" series by Peter Shirley and the ray tracin
 
 ---
 
-**Ready to continue?** Check [`docs/next-steps.md`](docs/next-steps.md) for your Phase 3 roadmap! 🚀
+**Ready for Phase 5?** Check [`docs/next-steps.md`](docs/next-steps.md) for optimization roadmap! 🚀

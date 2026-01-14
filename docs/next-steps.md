@@ -11,34 +11,34 @@
 
 ---
 
-## 📋 Phase 3: Materials and Lighting
+## ✅ Completed: Phase 3 - Materials and Lighting
 
 ### Core Material System
 
-- [ ] **Implement random_unit_vector() helper**
+- [x] **Implement random_unit_vector() helper**
   - Rejection sampling method
   - Returns random point on unit sphere
   - Used for diffuse scattering
 
-- [ ] **Implement Lambertian::scatter()**
+- [x] **Implement Lambertian::scatter()**
   - Random hemisphere sampling around normal
   - Direction: `normal + random_unit_vector()`
   - Attenuation: surface albedo color
   - Always returns true (diffuse always scatters)
 
-- [ ] **Update trace_ray() for recursive tracing**
+- [x] **Update trace_ray() for recursive tracing**
   - Add depth parameter (limit recursion)
   - Bounce rays when material scatters
   - Accumulate color: `attenuation * trace_ray(scattered, depth-1)`
   - Return black if max depth reached
 
-- [ ] **Implement Metal::scatter()**
+- [x] **Implement Metal::scatter()**
   - Calculate reflected direction: `reflect(incident, normal)`
   - Add fuzz: `reflected + fuzz * random_in_unit_sphere()`
   - Check if scattered ray is above surface
   - Attenuation: metal albedo
 
-- [ ] **Implement Dielectric::scatter()** [ADVANCED]
+- [x] **Implement Dielectric::scatter()** [ADVANCED]
   - Calculate refraction ratio based on front_face
   - Use Snell's law: `glm::refract()`
   - Handle total internal reflection
@@ -47,45 +47,45 @@
 
 ### Testing Materials
 
-- [ ] Create scene with Lambertian spheres (diffuse)
-- [ ] Create scene with Metal spheres (shiny)
-- [ ] Create scene with Dielectric spheres (glass)
-- [ ] Mix different materials in one scene
+- [x] Create scene with Lambertian spheres (diffuse)
+- [x] Create scene with Metal spheres (shiny)
+- [x] Create scene with Dielectric spheres (glass)
+- [x] Mix different materials in one scene
 
 ---
 
-## 📋 Phase 4: Image Quality
+## ✅ Completed: Phase 4 - Image Quality
 
 ### Anti-Aliasing
 
-- [ ] **Add samples_per_pixel parameter**
+- [x] **Add samples_per_pixel parameter**
   - Typically 10-100 samples
   - More samples = smoother but slower
 
-- [ ] **Implement multi-sampling in render loop**
+- [x] **Implement multi-sampling in render loop**
   - For each pixel, take N samples
   - Add random jitter: `(i + random()) / width`
   - Average all sample colors
   - Divide by samples_per_pixel
 
-- [ ] **Add random number generation**
+- [x] **Add random number generation**
   - `#include <random>`
   - Create `std::mt19937` generator
   - `std::uniform_real_distribution<float>`
 
 ### Gamma Correction
 
-- [ ] **Apply gamma correction to output**
+- [x] **Apply gamma correction to output**
   - Linear to sRGB: `color_out = sqrt(color_linear)`
   - Or: `color_out = pow(color_linear, 1.0/2.2)`
   - Apply before converting to RGB[0-255]
 
 ### Optional: Depth of Field
 
-- [ ] Add aperture and focus_distance to Camera
-- [ ] Implement defocus disk sampling
-- [ ] Offset ray origin within lens aperture
-- [ ] Focus rays at focal distance
+- [x] Add aperture and focus_distance to Camera
+- [x] Implement defocus disk sampling
+- [x] Offset ray origin within lens aperture
+- [x] Focus rays at focal distance
 
 ---
 
@@ -171,18 +171,17 @@
 
 ---
 
-## 🎯 Current Focus
+## 🎯 Current Focus: Phase 5 - Optimization
 
 **Immediate next steps:**
-1. Implement `random_unit_vector()` helper function
-2. Implement `Lambertian::scatter()`
-3. Update `trace_ray()` for recursive bounces
-4. Test with diffuse materials
+1. Implement multithreading for parallel rendering
+2. Build BVH acceleration structure for faster ray-scene intersection
+3. Add progressive rendering for better user experience
 
 **Expected outcome:**
-- Realistic diffuse shading
-- Soft shadows from ambient occlusion
-- More natural-looking renders
+- Significantly faster render times (5-10x speedup with multithreading)
+- Support for complex scenes with thousands of objects (via BVH)
+- Interactive feedback during rendering (progressive rendering)
 
 ---
 
@@ -262,7 +261,8 @@ After completing Phases 3-5, consider:
 
 ## 🏆 Milestones
 
-**Phase 3 Complete:** Realistic materials, reflections, glass  
-**Phase 4 Complete:** Production-quality images  
-**Phase 5 Complete:** Fast enough for interactive work  
+✅ **Phase 1-2 Complete:** Geometry, architecture, camera system
+✅ **Phase 3 Complete:** Realistic materials, reflections, glass
+✅ **Phase 4 Complete:** Production-quality images with anti-aliasing & DOF
+🚧 **Phase 5 In Progress:** Optimization for speed and scalability
 **All Phases Complete:** You've built a production ray tracer! 🎉

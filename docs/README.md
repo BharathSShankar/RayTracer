@@ -12,6 +12,14 @@ This directory contains comprehensive documentation for the ray tracer project.
 - Phase 5: Optimization (multithreading, BVH)
 - Learning resources and tips
 
+### [troubleshooting.md](troubleshooting.md) ⚠️
+**Common issues and solutions**
+- Segmentation faults and crashes
+- Shadow acne (pockmarked surfaces)
+- Lighting problems
+- Performance issues
+- Quick diagnostics and debugging tips
+
 ### [primitives-reference.md](primitives-reference.md)
 **Deep dive into geometric primitives**
 - Sphere intersection (quadratic equation)
