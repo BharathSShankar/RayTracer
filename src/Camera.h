@@ -18,9 +18,8 @@ private:
     float focus_distance;
 
     glm::vec3 random_in_unit_disk() const {
-        static std::random_device rd;
-        static std::mt19937 gen(rd());
-        static std::uniform_real_distribution<float> dis(-1.0f, 1.0f);
+        thread_local std::mt19937 gen(std::random_device{}());
+        thread_local std::uniform_real_distribution<float> dis(-1.0f, 1.0f);
         while (true) {
             glm::vec3 p = glm::vec3(dis(gen), dis(gen), 0.0f);
             if (glm::dot(p, p) < 1.0f) return p;

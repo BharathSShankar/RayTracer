@@ -66,4 +66,22 @@ public:
 
         return true;
     }
+    
+    /**
+     * @brief Get the bounding box for this triangle
+     * The AABB is the min/max of all three vertices
+     */
+    virtual bool bounding_box(AABB& output_box) const override {
+        glm::vec3 min_pt = glm::min(glm::min(v0, v1), v2);
+        glm::vec3 max_pt = glm::max(glm::max(v0, v1), v2);
+        
+        // Pad thin boxes to avoid degenerate cases
+        output_box = AABB(min_pt, max_pt).padded();
+        return true;
+    }
+    
+    glm::vec3 get_v0() const { return v0; }
+    glm::vec3 get_v1() const { return v1; }
+    glm::vec3 get_v2() const { return v2; }
+    glm::vec3 get_normal() const { return normal; }
 };

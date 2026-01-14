@@ -74,6 +74,18 @@ public:
         return true;
     }
     
+    /**
+     * @brief Get the bounding box for this sphere
+     * The AABB for a sphere is simply center ± radius in each dimension
+     */
+    virtual bool bounding_box(AABB& output_box) const override {
+        output_box = AABB(
+            center - glm::vec3(radius),
+            center + glm::vec3(radius)
+        );
+        return true;
+    }
+    
     glm::vec3 get_center() const { return center; }
     float get_radius() const { return radius; }
 };

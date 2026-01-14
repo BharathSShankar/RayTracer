@@ -90,4 +90,16 @@ public:
 
         return true;
     }
+    
+    /**
+     * @brief Get the bounding box for this box
+     * For an axis-aligned box, the AABB is simply the box itself
+     */
+    virtual bool bounding_box(AABB& output_box) const override {
+        output_box = AABB(min_corner, max_corner);
+        return true;
+    }
+    
+    glm::vec3 get_min() const { return min_corner; }
+    glm::vec3 get_max() const { return max_corner; }
 };

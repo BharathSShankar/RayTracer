@@ -44,11 +44,44 @@ public:
             }
         }
 
-        if (hit_anything) {
-            return true;
+        return hit_anything;
+    }
+    
+    /**
+     * @brief Get the bounding box that contains all objects in the scene
+     * @param output_box Output AABB
+     * @return true if all bounded objects have valid bounding boxes
+     *
+     * Note: Objects without bounding boxes (like infinite planes) are skipped
+     */
+    virtual bool bounding_box(AABB& output_box) const override {
+        if (objects.empty()) return false;
+        
+        AABB temp_box;
+        bool first_box = true;
+        
+        for (const auto& object : objects) {
+            if (!object->bounding_box(temp_box)) {
+                // Skip objects without bounding boxes (like infinite planes)
+                continue;
+            }
+            
+            if (first_box) {
+                output_box = temp_box;
+                first_box = false;
+            } else {
+                output_box = surrounding_box(output_box, temp_box);
+            }
         }
-
-        return false;
+        
+        return !first_box;  // Return true if we found at least one bounded object
+    }
+    
+    /**
+     * @brief Get the raw list of objects (useful for BVH construction)
+     */
+    const std::vector<std::shared_ptr<Hittable>>& get_objects() const {
+        return objects;
     }
     
     std::shared_ptr<Hittable> operator[](size_t index) const {

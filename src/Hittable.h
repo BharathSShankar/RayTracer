@@ -2,6 +2,7 @@
 
 #include <glm/glm.hpp>
 #include "Ray.h"
+#include "AABB.h"
 #include <memory>
 
 class Material;  // Forward declaration
@@ -30,10 +31,6 @@ struct HitRecord {
      * - Normal always points opposite to ray direction for consistent shading
      */
     void set_face_normal(const Ray& ray, const glm::vec3& outward_normal) {
-        // YOUR CODE HERE
-        // Calculate if this is a front face hit
-        // Set front_face boolean
-        // Set normal to point against the ray
         front_face = glm::dot(ray.direction, outward_normal) < 0;
         normal = front_face ? outward_normal : -outward_normal;
     }
@@ -47,5 +44,23 @@ class Hittable {
 public:
     virtual ~Hittable() = default;
     
+    /**
+     * @brief Test if a ray hits this object
+     * @param ray The ray to test
+     * @param t_min Minimum valid t value
+     * @param t_max Maximum valid t value
+     * @param record Output hit record
+     * @return true if intersection found
+     */
     virtual bool hit(const Ray& ray, float t_min, float t_max, HitRecord& record) const = 0;
+    
+    /**
+     * @brief Get the axis-aligned bounding box for this object
+     * @param output_box Output AABB
+     * @return true if this object has a bounding box
+     *
+     * Some objects like infinite planes don't have finite bounding boxes.
+     * For such objects, this method returns false.
+     */
+    virtual bool bounding_box(AABB& output_box) const = 0;
 };

@@ -66,6 +66,20 @@ public:
         // Step 7: Return true
         return true;
     }
+    
+    /**
+     * @brief Infinite planes don't have finite bounding boxes
+     * This means planes cannot be efficiently placed in a BVH.
+     * In practice, use finite rectangles or clip planes at scene bounds.
+     */
+    virtual bool bounding_box(AABB& output_box) const override {
+        // Infinite planes don't have finite bounding boxes
+        // Return false to indicate no valid bounding box
+        return false;
+    }
+    
+    glm::vec3 get_point() const { return point; }
+    glm::vec3 get_normal() const { return normal; }
 };
 
 /**
