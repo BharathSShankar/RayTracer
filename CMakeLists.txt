@@ -79,7 +79,12 @@ target_link_libraries(MyExecutable PRIVATE SDL2::SDL2 ${SDL2_TTF_LIBRARIES} Thre
 target_link_directories(MyExecutable PRIVATE ${SDL2_TTF_LIBRARY_DIRS})
 # target_link_libraries(MyExecutable PRIVATE benchmark::benchmark)
 
-# 6. Testing with Google Test
+# 6. Headless benchmark (no SDL2 dependency)
+add_executable(BenchmarkRayTracer benchmarks/benchmark.cpp)
+target_include_directories(BenchmarkRayTracer PRIVATE src)
+target_link_libraries(BenchmarkRayTracer PRIVATE Threads::Threads)
+
+# 7. Testing with Google Test
 enable_testing()
 
 # Find GTest (installed via Homebrew on macOS)

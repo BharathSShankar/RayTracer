@@ -4,6 +4,17 @@ This directory contains comprehensive documentation for the ray tracer project.
 
 ## 📚 Documentation Files
 
+### [comprehensive-guide.md](comprehensive-guide.md) ⭐ NEW
+**Complete technical documentation including M1 Mac optimizations**
+- Full architecture overview
+- Apple Silicon / M1/M2/M3 specific optimizations
+- SIMD and NEON configuration
+- Threading and parallelism details
+- BVH acceleration structure
+- Materials and shading
+- Lessons learned and best practices
+- Performance considerations
+
 ### [next-steps.md](next-steps.md)
 **Your primary roadmap for Phases 3-5**
 - Complete checklist of remaining features
@@ -49,9 +60,9 @@ This directory contains comprehensive documentation for the ray tracer project.
 
 ## 🚀 Quick Start
 
-1. **Completed:** Phases 1 & 2 (basic geometry and primitives)
-2. **Next:** Start with [next-steps.md](next-steps.md) → Phase 3
-3. **Reference:** Use other docs when you need detailed explanations
+1. **New to the codebase?** Start with [comprehensive-guide.md](comprehensive-guide.md)
+2. **Ready to add features?** Check [next-steps.md](next-steps.md) for roadmap
+3. **Need algorithm details?** See [primitives-reference.md](primitives-reference.md)
 
 ## 📖 How to Use This Documentation
 
